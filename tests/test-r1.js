@@ -186,7 +186,7 @@ const stored=(p,ds)=>p.evaluate(ds=>(JSON.parse(localStorage.getItem('seuranta-e
   const newCols=['training_outcome','training_modifications','day_factors','day_state_complete','day_state_body','day_state_energy','day_state_reasons','day_state_model_version','day_state_snapshot_locked_at','created_at','updated_at'];
   ok(old&&newCols.every(c=>old[c]===''),'vanha päivä: uudet sarakkeet tyhjiä, ei keksittyjä arvoja');
   ok(!tbl.slice(1).some(r=>r.some(c=>/^(none|no_changes)$/.test(c))),'ei "none" / "no_changes" -arvoja');
-  ok(tbl.slice(1).every(r=>rec(r[0]).csv_schema_version==='3'),'csv_schema_version = 3 jokaisella rivillä');
+  ok(tbl.slice(1).every(r=>rec(r[0]).csv_schema_version==='4'),'csv_schema_version = 4 jokaisella rivillä (v2.18.224)');
   ok(rT.created_at&&rT.updated_at&&!isNaN(Date.parse(rT.updated_at)),'uusi kirjaus: created_at ja updated_at');
   ok(old.created_at===''&&old.updated_at==='','vanhalle riville ei keksitty kirjausaikaa');
   const r11=rec(dAgo(11));

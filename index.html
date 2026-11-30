@@ -610,8 +610,8 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 .pill-btn.active{background:var(--seg-on)!important;color:var(--on-accent)!important;border-color:var(--seg-on)!important;}
 #view-log.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-content:start;}
 #view-log>*{grid-column:1/-1;min-width:0;}
-#view-log>#track-weight-wrap,#view-log>#track-sleep-wrap,#view-log>#track-steps-wrap,#view-log>#track-recovery-wrap,#view-log>#track-motivation-wrap{background:var(--surf);border-radius:16px;padding:12px;margin-bottom:10px;}
-#view-log>#track-weight-wrap,#view-log>#track-sleep-wrap,#view-log>#track-recovery-wrap,#view-log>#track-motivation-wrap{grid-column:auto;}
+#view-log>#track-weight-wrap,#view-log>#track-sleep-wrap,#view-log>#track-steps-wrap,#view-log>#track-recovery-wrap,#view-log>:is(#track-motivation-wrap,#track-diet-wrap){background:var(--surf);border-radius:16px;padding:12px;margin-bottom:10px;}
+#view-log>#track-weight-wrap,#view-log>#track-sleep-wrap,#view-log>#track-recovery-wrap,#view-log>:is(#track-motivation-wrap,#track-diet-wrap){grid-column:auto;}
 #view-log .lbl-small{font-size:13px;font-weight:700;color:var(--text);letter-spacing:0;text-transform:none;}
 /* paino ja uni: iso luku, napit alla */
 #track-weight-wrap .stepper,#track-sleep-wrap .stepper{display:block;border:none;min-height:0;}
@@ -631,11 +631,11 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 #view-log .stepper input.empty{color:var(--dim);}
 #track-weight-wrap .stepper-row>div>span,#track-sleep-wrap .stepper-row>div>span{left:auto!important;right:4px!important;top:auto!important;bottom:12px!important;transform:none!important;font-size:13px!important;font-weight:600;}
 /* asteikkojen otsikkorivi: info-nappi ei saa mennä otsikon päälle */
-#track-recovery-wrap>div:first-child,#track-motivation-wrap>div:first-child{gap:6px;align-items:flex-start!important;}
-#track-recovery-wrap>div:first-child>.lbl-small,#track-motivation-wrap>div:first-child>.lbl-small{min-width:0;flex:1 1 auto;line-height:1.3;white-space:normal!important;overflow-wrap:break-word;}
-#track-recovery-wrap>div:first-child>button,#track-motivation-wrap>div:first-child>button{flex:none;width:22px;height:22px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:12px!important;line-height:1!important;border-radius:50%!important;}
-:is([data-palette="ampiainen"],[data-palette="kaurapuuro"],[data-palette="magnesium"]) #view-log :is(#track-recovery-wrap,#track-motivation-wrap)>div:first-child>.lbl-small{font-size:min(14px,3.5vw)!important;}
-:is([data-palette="ampiainen"],[data-palette="kaurapuuro"],[data-palette="magnesium"]) #view-log :is(#track-recovery-wrap,#track-motivation-wrap)>div:first-child{min-height:calc(2 * 1.3 * min(14px,3.5vw));}
+#track-recovery-wrap>div:first-child,:is(#track-motivation-wrap,#track-diet-wrap)>div:first-child{gap:6px;align-items:flex-start!important;}
+#track-recovery-wrap>div:first-child>.lbl-small,:is(#track-motivation-wrap,#track-diet-wrap)>div:first-child>.lbl-small{min-width:0;flex:1 1 auto;line-height:1.3;white-space:normal!important;overflow-wrap:break-word;}
+#track-recovery-wrap>div:first-child>button,:is(#track-motivation-wrap,#track-diet-wrap)>div:first-child>button{flex:none;width:22px;height:22px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:12px!important;line-height:1!important;border-radius:50%!important;}
+:is([data-palette="ampiainen"],[data-palette="kaurapuuro"],[data-palette="magnesium"]) #view-log :is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap))>div:first-child>.lbl-small{font-size:min(14px,3.5vw)!important;}
+:is([data-palette="ampiainen"],[data-palette="kaurapuuro"],[data-palette="magnesium"]) #view-log :is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap))>div:first-child{min-height:calc(2 * 1.3 * min(14px,3.5vw));}
 /* askeleet: koko leveä rivi */
 #track-steps-wrap .stepper{border:none;min-height:0;}
 #track-steps-wrap .stepper-row{flex:0 0 210px;}
@@ -666,7 +666,7 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 [data-palette="ampiainen"] .ws-dot,[data-palette="ampiainen"] .pill-btn{border-radius:4px!important;}
 [data-palette="ampiainen"] .ws-day.logged .ws-dot{background:var(--text)!important;}
 [data-palette="ampiainen"] .ws-day.sel .ws-dot{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)!important;}
-[data-palette="ampiainen"] #view-log>#track-recovery-wrap,[data-palette="ampiainen"] #view-log>#track-motivation-wrap{background:transparent;padding:10px 0 4px;border-radius:0;border-top:1.5px solid var(--ol);}
+[data-palette="ampiainen"] #view-log>#track-recovery-wrap,[data-palette="ampiainen"] #view-log>:is(#track-motivation-wrap,#track-diet-wrap){background:transparent;padding:10px 0 4px;border-radius:0;border-top:1.5px solid var(--ol);}
 [data-palette="ampiainen"] #pain-carry{background:transparent!important;border-radius:0!important;border-left:4px solid var(--text);padding:4px 0 4px 14px!important;}
 [data-palette="ampiainen"] .ds-card{background:transparent;border-radius:0;border-top:1.5px solid var(--ol);padding:12px 0;}
 [data-palette="ampiainen"] .ds-state{color:var(--text)!important;}
@@ -735,7 +735,7 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 #week-status .ws-legend{font-size:13px;margin-top:6px;}
 [data-palette="ampiainen"][data-theme="light"] #date-nav{margin-bottom:0!important;padding-bottom:4px!important;}
 [data-palette="ampiainen"][data-theme="light"] #week-status{background:var(--hi)!important;margin:0 -16px 14px!important;padding:2px 16px 12px!important;border-radius:0!important;}
-#track-recovery-wrap .lbl-small,#track-motivation-wrap .lbl-small{font-size:14px!important;white-space:nowrap;}
+#track-recovery-wrap .lbl-small,:is(#track-motivation-wrap,#track-diet-wrap) .lbl-small{font-size:14px!important;white-space:nowrap;}
 [data-palette="ampiainen"][data-theme="light"] #week-status .ws-day{color:rgba(24,28,27,.65)!important;}
 [data-palette="ampiainen"][data-theme="light"] #week-status .ws-day.sel{color:#181C1B!important;}
 [data-palette="ampiainen"][data-theme="light"] #week-status .ws-day.future .ws-dot{border-color:rgba(24,28,27,.3)!important;}
@@ -1165,7 +1165,7 @@ html.su-on #view-log{padding-bottom:0!important;}
 .sync-bar span{display:flex;align-items:center;gap:6px;min-width:0;}
 .sync-bar .tr-go{min-height:36px;}
 /* kapea näyttö: laatikot allekkain */
-@media (max-width:359px){#view-log>#track-weight-wrap,#view-log>#track-sleep-wrap,#view-log>#track-recovery-wrap,#view-log>#track-motivation-wrap{grid-column:1/-1;}}
+@media (max-width:359px){#view-log>#track-weight-wrap,#view-log>#track-sleep-wrap,#view-log>#track-recovery-wrap,#view-log>:is(#track-motivation-wrap,#track-diet-wrap){grid-column:1/-1;}}
 /* v2.18.10: iPhonen kotivalikkosovellus (standalone + viewport-fit=cover). Yläpalkki tilarivin alle,
    sovellus täyttää koko näytön (height:100% jätti iOS:ssä tyhjän kaistaleen alapalkin alle). */
 #header{padding-top:calc(12px + env(safe-area-inset-top,0px));}
@@ -1294,7 +1294,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 [data-palette="kuusnelonen"] :is(#track-weight-wrap,#track-sleep-wrap) .stepper input{font-size:min(30px,7vw)!important;}
 [data-palette="kuusnelonen"] #track-sleep-wrap .sleep-hm b{font-size:min(30px,7vw)!important;}
 :is([data-palette="kuusnelonen"],[data-palette="fosfori"]) #track-sleep-wrap .sleep-hm{left:0;right:0;justify-content:center;}
-:is([data-palette="kuusnelonen"],[data-palette="fosfori"]) :is(#track-recovery-wrap,#track-motivation-wrap)>div:first-child{min-height:2.7em;align-items:flex-start!important;}
+:is([data-palette="kuusnelonen"],[data-palette="fosfori"]) :is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap))>div:first-child{min-height:2.7em;align-items:flex-start!important;}
 [data-palette="fosfori"] #track-sleep-wrap .stepper-row>div:not(.editing) input{text-shadow:none!important;}
 [data-palette="fosfori"] #app *:not(.ws-dot){border-radius:2px!important;}
 [data-palette="fosfori"] #view-log .lbl-small{min-width:0;flex:1 1 auto;white-space:normal!important;overflow-wrap:break-word;line-height:1.25;}
@@ -1357,7 +1357,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 :is([data-palette="tekstitv"],[data-palette="manageri"]) #app *:not(.ws-dot){border-radius:0!important;}
 :is([data-palette="tekstitv"],[data-palette="manageri"]) :is(#track-weight-wrap,#track-sleep-wrap) .stepper input{text-align:center!important;padding:0 24px 0 4px!important;}
 :is([data-palette="tekstitv"],[data-palette="manageri"]) #track-sleep-wrap .sleep-hm{left:0;right:0;justify-content:center;}
-:is([data-palette="tekstitv"],[data-palette="manageri"]) :is(#track-recovery-wrap,#track-motivation-wrap)>div:first-child{min-height:2.7em;align-items:flex-start!important;}
+:is([data-palette="tekstitv"],[data-palette="manageri"]) :is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap))>div:first-child{min-height:2.7em;align-items:flex-start!important;}
 :is([data-palette="tekstitv"],[data-palette="manageri"]) #view-log .lbl-small{min-width:0;flex:1 1 auto;white-space:normal!important;}
 :is([data-palette="tekstitv"],[data-palette="manageri"]) #view-log button[onclick^="toggleFieldHint"]{flex-shrink:0;width:26px;height:26px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;}
 :is([data-palette="tekstitv"],[data-palette="manageri"]) #nav button svg,:is([data-palette="tekstitv"],[data-palette="manageri"]) #nav button svg *{stroke:currentColor!important;}
@@ -1385,7 +1385,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 [data-palette="tekstitv"] :is(.tr-sec,.section-head){background:var(--t-bar);color:var(--t-bar-ink)!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.05em!important;padding:4px 8px!important;font-size:13px!important;}
 [data-palette="tekstitv"] .lbl-small{color:var(--t-lbl)!important;font-weight:700;}
 [data-palette="tekstitv"] .tc-h b{color:var(--t-lbl)!important;text-transform:uppercase;font-size:14px;} /* v2.18.216: kuten Kirjaa-kortin otsikko */
-[data-palette="tekstitv"] :is(.card,.tr-list,.tw,.g-empty,.ed-day,.g-chart,.wr-banner,.ex,#view-log [id$="-wrap"]>div.stepper,#track-recovery-wrap,#track-motivation-wrap){background:var(--bg)!important;border:none!important;box-shadow:none!important;}
+[data-palette="tekstitv"] :is(.card,.tr-list,.tw,.g-empty,.ed-day,.g-chart,.wr-banner,.ex,#view-log [id$="-wrap"]>div.stepper,#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap)){background:var(--bg)!important;border:none!important;box-shadow:none!important;}
 [data-palette="tekstitv"] .tr-row{border-top:1px dotted var(--t-bar)!important;}
 [data-palette="tekstitv"] .tr-row .s{color:var(--t-sub)!important;}
 [data-palette="tekstitv"] #header{background:var(--bg)!important;border-bottom:none!important;position:relative;}
@@ -1432,7 +1432,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 [data-palette="manageri"] body{background:var(--bg);}
 [data-palette="manageri"] *{font-family:"J Barlow C","Arial Narrow",sans-serif!important;}
 [data-palette="manageri"] :is(.tr-sec,.section-head){background:linear-gradient(180deg,#3B6CC8,#244C98);color:#fff!important;font-weight:700!important;font-size:15px!important;text-transform:uppercase;letter-spacing:.06em!important;padding:5px 10px!important;border-top:1px solid #6F9BE8;}
-[data-palette="manageri"] :is(.card,.tr-list,.tw,.g-empty,.ed-day,.g-chart,.wr-banner,.ex,#view-log [id$="-wrap"]>div.stepper,#track-recovery-wrap,#track-motivation-wrap){background:var(--m-panel)!important;border:1px solid var(--m-bord)!important;box-shadow:none!important;}
+[data-palette="manageri"] :is(.card,.tr-list,.tw,.g-empty,.ed-day,.g-chart,.wr-banner,.ex,#view-log [id$="-wrap"]>div.stepper,#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap)){background:var(--m-panel)!important;border:1px solid var(--m-bord)!important;box-shadow:none!important;}
 [data-palette="manageri"] .tr-list>.tr-row:nth-child(even){background:var(--m-zebra)!important;}
 [data-palette="manageri"] .tr-row{border-top:1px solid var(--m-row)!important;}
 [data-palette="manageri"] :is(.big-val,.val,.stepper-val,#view-log .stepper input,.sleep-hm b,.g-sum-kpi b){color:var(--m-val)!important;font-weight:700!important;}
@@ -1505,10 +1505,10 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 @keyframes kpLogo{to{opacity:1;transform:none}} @keyframes kpChar{to{opacity:1;transform:none}} @keyframes kpLine{to{width:140px}} @keyframes kpFade{to{opacity:1}}
 .tb-ampiainen .tb-scr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
 /* Teksti-TV: tiedot laatikoihin, jotta kokonaisuudet erottuvat */
-[data-palette="tekstitv"] :is(.card,.tr-list,.tw,.g-empty,.ed-day,.g-chart,.wr-banner,.ex,#view-log [id$="-wrap"]>div.stepper,#track-recovery-wrap,#track-motivation-wrap){border:2px solid var(--t-bar)!important;padding:10px!important;}
+[data-palette="tekstitv"] :is(.card,.tr-list,.tw,.g-empty,.ed-day,.g-chart,.wr-banner,.ex,#view-log [id$="-wrap"]>div.stepper,#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap)){border:2px solid var(--t-bar)!important;padding:10px!important;}
 [data-palette="tekstitv"] .tr-list{padding:0!important;}
 [data-palette="tekstitv"] .tr-row{padding-left:10px!important;padding-right:10px!important;}
-[data-palette="tekstitv"] #view-log :is(#track-weight-wrap,#track-sleep-wrap,#track-steps-wrap,#track-recovery-wrap,#track-motivation-wrap){margin-bottom:8px;}
+[data-palette="tekstitv"] #view-log :is(#track-weight-wrap,#track-sleep-wrap,#track-steps-wrap,#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap)){margin-bottom:8px;}
 /* ── v2.18.43 Soitin: 90-luvun mediasoitin. Vihreä LCD vain numeroissa. */
 @font-face{font-family:"J Rajdhani";font-weight:500;src:url(fonts/rajdhani-latin-500-normal.woff2) format("woff2");font-display:swap;}
 @font-face{font-family:"J Rajdhani";font-weight:600;src:url(fonts/rajdhani-latin-600-normal.woff2) format("woff2");font-display:swap;}
@@ -1525,11 +1525,11 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 /* v2.18.100: Soitin ja Manageri kehystävät paino-, uni- ja askelkentän omaksi paneelikseen; otsikko sisennetään kuten muissa korteissa (Verenpaine) */
 :is([data-palette="soitin"],[data-palette="manageri"]) :is(#track-weight-wrap,#track-sleep-wrap)>.stepper>div:first-child{padding:10px 12px 6px;}
 :is([data-palette="soitin"],[data-palette="manageri"]) #track-steps-wrap>.stepper>.lbl-small{padding-left:12px;}
-[data-palette="soitin"] :is(#track-recovery-wrap,#track-motivation-wrap)>div:first-child{min-height:2.7em;align-items:flex-start!important;}
+[data-palette="soitin"] :is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap))>div:first-child{min-height:2.7em;align-items:flex-start!important;}
 [data-palette="soitin"] #view-log .lbl-small{min-width:0;flex:1 1 auto;white-space:normal!important;}
 [data-palette="soitin"] #nav button svg,[data-palette="soitin"] #nav button svg *{stroke:currentColor!important;}
 /* paneelit: metallinen kehys, ohut korostusreuna */
-[data-palette="soitin"] :is(.card,.tr-list,.tw,.g-empty,.ed-day,.g-chart,.wr-banner,.ex,#view-log [id$="-wrap"]>div.stepper,#track-recovery-wrap,#track-motivation-wrap){background:linear-gradient(180deg,var(--s-pa),var(--s-pb))!important;border:1px solid #0B0B12!important;box-shadow:inset 1px 1px 0 var(--s-hi),inset -1px -1px 0 var(--s-lo)!important;}
+[data-palette="soitin"] :is(.card,.tr-list,.tw,.g-empty,.ed-day,.g-chart,.wr-banner,.ex,#view-log [id$="-wrap"]>div.stepper,#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap)){background:linear-gradient(180deg,var(--s-pa),var(--s-pb))!important;border:1px solid #0B0B12!important;box-shadow:inset 1px 1px 0 var(--s-hi),inset -1px -1px 0 var(--s-lo)!important;}
 /* otsikkopalkki: uurrettu nauha ja pieni spektrianalysaattori */
 [data-palette="soitin"] :is(.tr-sec,.section-head){display:flex;align-items:center;gap:8px;color:var(--s-tt)!important;font-size:11px!important;letter-spacing:.18em!important;text-transform:uppercase;padding:3px 8px!important;background:linear-gradient(180deg,var(--s-ta),var(--s-tb));border:1px solid #0B0B12;box-shadow:inset 1px 1px 0 var(--s-hi);}
 [data-palette="soitin"] .tr-sec::before,[data-palette="soitin"] .tr-sec::after{content:"";flex:1;height:5px;background:repeating-linear-gradient(180deg,var(--s-rib) 0 1px,transparent 1px 2px);}
@@ -1653,9 +1653,9 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 .kgb:first-child{left:0;border-radius:10px 0 0 10px;} .kgb:last-child{right:0;border-radius:0 10px 10px 0;}
 .kgb:active{color:var(--text);background:rgba(127,127,127,.15);}
 /* v2.18.66 kosketusalueet: pienten, harvoin käytettyjen ohjainten napautusalue laajenee näkymättömästi (ulkoasu ennallaan) */
-:is(.ex-prev .nt,#theme-toggle-btn,.g-back,.g-sw,#track-recovery-wrap>div:first-child>button,#track-motivation-wrap>div:first-child>button,.mo-date,.mo-info-btn,.ds-row){position:relative;}
+:is(.ex-prev .nt,#theme-toggle-btn,.g-back,.g-sw,#track-recovery-wrap>div:first-child>button,:is(#track-motivation-wrap,#track-diet-wrap)>div:first-child>button,.mo-date,.mo-info-btn,.ds-row){position:relative;}
 :is(.ex-prev .nt,#theme-toggle-btn,.g-back,.g-sw,.mo-date,.mo-info-btn)::after{content:"";position:absolute;inset:-8px;}
-:is(#track-recovery-wrap>div:first-child>button,#track-motivation-wrap>div:first-child>button)::after{content:"";position:absolute;inset:-11px;}
+:is(#track-recovery-wrap>div:first-child>button,:is(#track-motivation-wrap,#track-diet-wrap)>div:first-child>button)::after{content:"";position:absolute;inset:-11px;}
 .ds-row::after{content:"";position:absolute;inset:-6px 0;}
 
 /* v2.18.72 Järkäle: keltainen laatta putoaa ja tömähtää, J piirtyy, piste napsahtaa, nimi alle */
@@ -1751,18 +1751,18 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 [data-palette="tekstitv"] #view-log :is(#date-display){font-size:28px!important;color:var(--t-num)!important;}
 [data-palette="tekstitv"] #view-log .vko-badge{font-size:21px!important;}
 [data-palette="tekstitv"] #view-log :is(.stepper input,.sleep-hm b){font-size:42px!important;line-height:1!important;}
-[data-palette="tekstitv"] #view-log :is(#track-weight-wrap,#track-sleep-wrap,#track-steps-wrap,#track-recovery-wrap,#track-motivation-wrap){border:2px solid var(--t-bar)!important;padding:0 10px 10px!important;background:var(--bg)!important;}
+[data-palette="tekstitv"] #view-log :is(#track-weight-wrap,#track-sleep-wrap,#track-steps-wrap,#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap)){border:2px solid var(--t-bar)!important;padding:0 10px 10px!important;background:var(--bg)!important;}
 [data-palette="tekstitv"] #view-log :is(#track-weight-wrap,#track-sleep-wrap,#track-steps-wrap)>div.stepper{border:none!important;padding:0!important;background:transparent!important;}
 /* otsikkopalkki laatikon yläreunaan */
 [data-palette="tekstitv"] #view-log :is(#track-weight-wrap,#track-sleep-wrap)>.stepper>div:first-child,
-[data-palette="tekstitv"] #view-log :is(#track-recovery-wrap,#track-motivation-wrap)>div:first-child{background:var(--t-bar);margin:0 -10px 8px!important;padding:3px 10px!important;min-height:0!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;}
+[data-palette="tekstitv"] #view-log :is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap))>div:first-child{background:var(--t-bar);margin:0 -10px 8px!important;padding:3px 10px!important;min-height:0!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;}
 [data-palette="tekstitv"] #view-log #track-steps-wrap>.stepper>.lbl-small{display:block;background:var(--t-bar);margin:0 -10px 8px!important;padding:3px 10px!important;}
 [data-palette="tekstitv"] #view-log #track-steps-wrap>.stepper{display:block!important;}
 [data-palette="tekstitv"] #view-log #track-steps-wrap .stepper-row{width:100%;}
 [data-palette="tekstitv"] #view-log .lbl-small{color:var(--t-lbl)!important;text-transform:uppercase;white-space:normal!important;flex:1 1 auto;min-width:0;}
 /* v2.18.48: keltainen vain sinisten otsikkopalkkien sisällä (vaaleassa keltainen valkoisella ei näy) */
 [data-palette="tekstitv"] #view-log :is(#track-weight-wrap,#track-sleep-wrap)>.stepper>div:first-child .lbl-small,
-[data-palette="tekstitv"] #view-log :is(#track-recovery-wrap,#track-motivation-wrap)>div:first-child .lbl-small,
+[data-palette="tekstitv"] #view-log :is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap))>div:first-child .lbl-small,
 [data-palette="tekstitv"] #view-log #track-steps-wrap>.stepper>.lbl-small,
 [data-palette="tekstitv"] #view-log #pain-carry>.lbl-small{color:var(--t-bar-ink)!important;}
 /* Jatkuuko kipu? omaksi laatikokseen otsikkopalkilla, napit teksti-TV:n sinisinä */
@@ -1780,7 +1780,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 [data-palette="tekstitv"] #view-log :is(#track-weight-wrap,#track-sleep-wrap)>.stepper>div:first-child{flex-wrap:wrap!important;gap:0 8px;}
 [data-palette="tekstitv"] #view-log :is(#weight-ma-hint,#weight-ghost-hint,#sleep-ghost-hint){flex-basis:100%;position:static!important;}
 [data-palette="tekstitv"] #view-log :is(#weight-ma-hint,#weight-ghost-hint,#sleep-ghost-hint) *{color:#FFFFFF!important;}
-[data-palette="tekstitv"] #view-log :is(#track-recovery-wrap,#track-motivation-wrap)>div:first-child{min-height:2.7em!important;align-items:flex-start!important;}
+[data-palette="tekstitv"] #view-log :is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap))>div:first-child{min-height:2.7em!important;align-items:flex-start!important;}
 [data-palette="tekstitv"] #view-log :is(#weight-ma-hint,#weight-ghost-hint,.ghost-hint){color:#FFFFFF!important;}
 [data-palette="tekstitv"] #view-log button[onclick^="toggleFieldHint"]{background:transparent!important;border:none!important;color:#00FFFF!important;width:auto!important;height:auto!important;}
 [data-palette="tekstitv"] #view-log :is(.stars button){font-size:24px!important;}
@@ -1848,7 +1848,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 [data-palette="lasi"] body{background-color:var(--bg);background-image:linear-gradient(180deg,var(--status) 0,var(--status) 6px,transparent 110px),radial-gradient(70vmax 55vmax at -5% -5%,var(--l-b1),transparent 62%),radial-gradient(60vmax 50vmax at 105% 35%,var(--l-b2),transparent 62%),radial-gradient(70vmax 55vmax at 25% 105%,var(--l-b3),transparent 62%);background-attachment:fixed;}
 [data-palette="lasi"] :is(#app,#content,.view){background:transparent!important;}
 [data-palette="lasi"] #header{background:transparent!important;border-bottom:none!important;box-shadow:none!important;}
-[data-palette="lasi"] :is(.card,.inj-card,.wr-banner,.ds-card,.g-sum,.tr-list,.g-empty,.tw,.ex,.g-finish,.ed-day,.g-chart,.news-card,.su-card,.sync-bar,#pain-carry,#view-log>#track-weight-wrap,#view-log>#track-sleep-wrap,#view-log>#track-steps-wrap,#view-log>#track-recovery-wrap,#view-log>#track-motivation-wrap){
+[data-palette="lasi"] :is(.card,.inj-card,.wr-banner,.ds-card,.g-sum,.tr-list,.g-empty,.tw,.ex,.g-finish,.ed-day,.g-chart,.news-card,.su-card,.sync-bar,#pain-carry,#view-log>#track-weight-wrap,#view-log>#track-sleep-wrap,#view-log>#track-steps-wrap,#view-log>#track-recovery-wrap,#view-log>:is(#track-motivation-wrap,#track-diet-wrap)){
   background:var(--l-glass)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
   border:1px solid var(--l-edge)!important;box-shadow:inset 0 1px 0 var(--l-hl),var(--l-sh)!important;border-radius:22px!important;}
 [data-palette="lasi"] .g-stats>div{background:var(--surf2)!important;border-radius:16px!important;}
@@ -1951,7 +1951,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
   svg[viewBox="0 0 54 22"]{width:120px!important;flex-basis:120px!important;height:30px!important;}
   #view-log.row3.active{grid-template-columns:repeat(6,minmax(0,1fr));}
   #view-log.row3>:is(#track-weight-wrap,#track-sleep-wrap,#track-steps-wrap){grid-column:span 2;}
-  #view-log.row3>:is(#track-recovery-wrap,#track-motivation-wrap){grid-column:span 3;}
+  #view-log.row3>:is(#track-recovery-wrap,:is(#track-motivation-wrap,#track-diet-wrap)){grid-column:span 3;}
   #view-log.row3>#track-steps-wrap{display:flex;flex-direction:column;}
   #view-log.row3>#track-steps-wrap>.stepper{flex:1 1 auto;display:flex!important;flex-direction:column;align-items:stretch!important;}
   /* askeleet kuten paino: luku omalla rivillään, − ja + alla */
@@ -1964,6 +1964,10 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 /* v2.18.223: unen piilokentän ohjeteksti ei näy luvun päällä (Soitin), Managerin eilinen uni himmeänä kuten paino */
 #view-log #track-sleep-wrap .stepper-row>div:not(.editing) input::placeholder{color:transparent!important;text-shadow:none!important;}
 :is([data-palette="manageri"],[data-palette="soitin"],[data-palette="tekstitv"]) #view-log #track-sleep-wrap .sleep-hm.ghost :is(b,small){opacity:.4!important;}
+/* v2.18.224: Ruokavalio-kortti koko leveydeltä (myös tabletilla), muistiinpanokenttä kuten muut kentät */
+#view-log>#track-diet-wrap{grid-column:1 / -1!important;}
+#stars-diet button{font-size:14px;}
+#inp-diet-note{width:100%;margin-top:8px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font:inherit;font-size:13px;padding:9px 12px;box-sizing:border-box;}
 /* v2.18.222: puhelimessa paino, uni ja askeleet riveinä: otsikko vasemmalla (yhteinen leveys --lw, logFit), luku samassa sarakkeessa, − ja + oikealla.
    Kortti ei jää puolityhjäksi (Akun havainto Uni-kortista), ja asettelu on sama kaikilla leveyksillä ja tekstikoilla. Tabletti ennallaan (row3). */
 @media (max-width:699px){
@@ -2243,6 +2247,17 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
         <button onclick="setStars('motivation',5)">5</button>
       </div></div><!-- /track-motivation-wrap -->
 
+      <!-- v2.18.224: Ruokavalio (valinnainen): pysyikö päivä suunnitelmassa. Ei kaloreita eikä ruokia. -->
+      <div id="track-diet-wrap" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span class="lbl-small" style="margin:0">Ruokavalio suunnitelman mukaan?</span></div>
+        <div class="stars" id="stars-diet" style="--accent:var(--blue)">
+          <button onclick="setDiet('yes')" aria-pressed="false">Kyllä</button>
+          <button onclick="setDiet('partial')" aria-pressed="false">Osittain</button>
+          <button onclick="setDiet('no')" aria-pressed="false">Ei</button>
+        </div>
+        <input id="inp-diet-note" type="text" maxlength="120" placeholder="Mitä tapahtui? (valinnainen)" style="display:none" oninput="S.diet_note=this.value;updateSaveBtn(S.date,new Date(S.date+'T00:00:00').getDay())">
+      </div><!-- /track-diet-wrap -->
+
       <!-- Päivän tila -->
       <div id="gym-card" style="display:none"></div>
         <div id="readiness-card" style="margin-bottom:12px"></div>
@@ -2485,7 +2500,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.223</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.224</span>
       </div>
     </div>
   </div>
@@ -2550,6 +2565,11 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.224", d:"marraskuu 2026", items:[
+    "Ruokavalio-seuranta (valinnainen, Mitä seuraat → Ravinto; Akun päätös 30.11. pilotin kysymyksen pohjalta): Kirjaa-näkymässä \"Ruokavalio suunnitelman mukaan?\" Kyllä / Osittain / Ei yhdellä napautuksella, toinen napautus poistaa. Osittain/Ei: valinnainen huomio. Ei kaloreita, ruokia eikä putkia.",
+    "\"Ei\" merkitsee myös poikkeaman Poikkeava ruokailu (viikkoraportti, tekoäly, CSV ennallaan); seurannan ollessa päällä poikkeamaa ei näytetä erikseen. Vanhat Poikkeava ruokailu -merkinnät lasketaan Trendeissä Ei-päiviksi (dietOf).",
+    "Trendit: Ruokavalio-kortti painon jälkeen (päivät suunnitelman mukaan, viikkopylväät 8 vk, viimeisimmät huomiot), viikkoraportissa Ruokavalio-rivi. CSV v4: diet, diet_note loppuun. Varmuuskopion tuonti pudottaa tuntemattomat arvot. test-diet."
+  ]},
   {v:"2.18.223", d:"marraskuu 2026", items:[
     "Korjattu: Soitin-teemassa unen piilokentän ohjeteksti (esim. 7:24) näkyi luvun päällä; Manageri-, Soitin- ja Teksti-TV-teemassa eilinen uni näkyi kirkkaana (nyt himmeä kuten paino). Esittelysivun teemakuvat päivitetty uuteen Kirjaa-näkymään."
   ]},
@@ -3739,7 +3759,7 @@ const CARDIO_TYPES=[
   "Kävely","Juoksu","Pyöräily","Uinti","HIIT","Soutu","Muu",
 ];
 // ═══ IKONIT (v2.11.1): oma viivaikonisarja emojien tilalle, väri currentColor ═══
-const ICONS={"camera": "<path d=\"M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20v10.5H4z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.4\"/>", "scale": "<rect x=\"3.5\" y=\"4\" width=\"17\" height=\"16\" rx=\"4\"/><path d=\"M8 10.5a4.6 4.6 0 0 1 8 0\"/><path d=\"M12 11.5l1.8-2.6\"/>", "moon": "<path d=\"M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z\"/>", "steps": "<path d=\"M8.2 3.5c1.6 0 2.6 1.9 2.6 4.4 0 2.2-.9 3.6-2.4 3.6S5.8 10 5.8 7.8c0-2.4.9-4.3 2.4-4.3z\"/><path d=\"M6.4 14.5h3.9v1.6a1.95 1.95 0 0 1-3.9 0z\"/><path d=\"M15.8 7.5c1.5 0 2.4 1.9 2.4 4.3 0 2.2-1.1 3.7-2.6 3.7s-2.4-1.4-2.4-3.6c0-2.5 1-4.4 2.6-4.4z\"/><path d=\"M13.7 18.5h3.9v.6a1.95 1.95 0 0 1-3.9 0z\"/>", "ruler": "<rect x=\"2.5\" y=\"8\" width=\"19\" height=\"8\" rx=\"1.6\"/><path d=\"M6.5 8v3M10 8v4M13.5 8v3M17 8v4\"/>", "battery": "<rect x=\"2.5\" y=\"7\" width=\"16.5\" height=\"10\" rx=\"2.5\"/><path d=\"M21.5 10.5v3\"/><path d=\"M6 10.5v3M9.5 10.5v3M13 10.5v3\"/>", "bolt": "<path d=\"M13 2.8 5 13.4h6.6l-1 7.8 8-10.7h-6.7z\"/>", "dumbbell": "<path d=\"M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11\"/>", "bike": "<circle cx=\"5.8\" cy=\"16.2\" r=\"3.3\"/><circle cx=\"18.2\" cy=\"16.2\" r=\"3.3\"/><path d=\"M5.8 16.2 9.5 9h6l2.7 7.2M9.5 9 8.4 6.5H6.5M15.5 9l-3.6 7.2H5.8\"/>", "bandage": "<rect x=\"2.6\" y=\"8.4\" width=\"18.8\" height=\"7.2\" rx=\"3.6\" transform=\"rotate(-45 12 12)\"/><path d=\"M10.2 10.2h.01M13.8 13.8h.01M10.2 13.8h.01M13.8 10.2h.01\"/>", "heart": "<path d=\"M20.4 8.8c0 5-8.4 10.7-8.4 10.7S3.6 13.8 3.6 8.8A4.3 4.3 0 0 1 12 6.6a4.3 4.3 0 0 1 8.4 2.2z\"/><path d=\"M6.5 12.2h2.7l1.4-2.2 2.3 4.4 1.4-2.2h3.2\"/>", "drop": "<path d=\"M12 3.2s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.6 12 3.2 12 3.2z\"/><path d=\"M9.3 14.4a2.8 2.8 0 0 0 2.4 2.6\"/>", "head": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M7.4 10.6 9.6 8.8l2 2.8 2.3-2.8 2.7 1.8\"/><path d=\"M9.2 15.6h5.6\"/>", "flower": "<circle cx=\"12\" cy=\"12\" r=\"2.3\"/><path d=\"M12 9.7c-1.6-2.6-1.6-4.6 0-6.2 1.6 1.6 1.6 3.6 0 6.2M14.3 12c2.6-1.6 4.6-1.6 6.2 0-1.6 1.6-3.6 1.6-6.2 0M12 14.3c1.6 2.6 1.6 4.6 0 6.2-1.6-1.6-1.6-3.6 0-6.2M9.7 12c-2.6 1.6-4.6 1.6-6.2 0 1.6-1.6 3.6-1.6 6.2 0\"/>", "pill": "<rect x=\"2.5\" y=\"9\" width=\"11.5\" height=\"6\" rx=\"3\"/><path d=\"M8.25 9v6\"/><circle cx=\"17.5\" cy=\"12\" r=\"3.8\"/><path d=\"M14.9 14.6l5.2-5.2\"/>", "note": "<path d=\"M14.5 3.2H6.6A1.6 1.6 0 0 0 5 4.8v14.4a1.6 1.6 0 0 0 1.6 1.6h10.8a1.6 1.6 0 0 0 1.6-1.6V7.7z\"/><path d=\"M14.5 3.2v4.5H19M8.5 12.5h7M8.5 16h4.5\"/>", "sparkle": "<path d=\"M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z\"/><path d=\"M18 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z\"/>", "clipboard": "<rect x=\"5\" y=\"4.5\" width=\"14\" height=\"16.5\" rx=\"2\"/><path d=\"M9 4.5v-.8a1.2 1.2 0 0 1 1.2-1.2h3.6A1.2 1.2 0 0 1 15 3.7v.8M8.8 10.5h6.4M8.8 14.5h4.2\"/>", "save": "<path d=\"M4.5 4.5h12.3l2.7 2.7v11.8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z\"/><path d=\"M8 4.5v4h7v-4M7.8 20v-5.5h8.4V20\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.6\"/><circle cx=\"12\" cy=\"12\" r=\".9\"/>", "calendar": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.2\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/>", "user": "<circle cx=\"12\" cy=\"8.2\" r=\"4\"/><path d=\"M4.6 20.5a7.4 7.4 0 0 1 14.8 0\"/>", "palette": "<path d=\"M12 3.2a8.8 8.8 0 0 0 0 17.6c1.1 0 1.7-.8 1.7-1.6 0-1.2-1-1.5-1-2.5 0-.9.7-1.6 1.6-1.6h2.4a4.1 4.1 0 0 0 4.1-4.1C20.8 6.7 16.9 3.2 12 3.2z\"/><circle cx=\"7.6\" cy=\"11.2\" r=\".9\"/><circle cx=\"10\" cy=\"7.4\" r=\".9\"/><circle cx=\"14.6\" cy=\"7.4\" r=\".9\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M5.5 18.5l1.3-1.3M17.2 6.8l1.3-1.3\"/>", "phone": "<rect x=\"6.5\" y=\"2.8\" width=\"11\" height=\"18.4\" rx=\"2.5\"/><path d=\"M11 17.6h2\"/>", "sliders": "<path d=\"M4 6h10M4 12h4M12 12h8M4 18h12\"/><circle cx=\"17\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"18\" r=\"2\"/>", "flame": "<path d=\"M12 21c-3.8 0-6.4-2.6-6.4-6.1 0-3.2 2.2-5.3 3.5-7.4.5 1.6 1.2 2.7 2.4 3.2.3-3.2 1.6-5.7 3.8-7.4-.1 3.1 2.9 5.6 2.9 10.3C18.2 18 15.6 21 12 21z\"/><path d=\"M12 21c-1.5 0-2.6-1-2.6-2.5 0-1.6 1.3-2.5 2.2-3.8.9 1.2 3 2.2 3 3.8 0 1.5-1.1 2.5-2.6 2.5z\"/>", "trophy": "<path d=\"M7.5 4.5h9v5a4.5 4.5 0 0 1-9 0z\"/><path d=\"M7.5 6.3H4.6a3 3 0 0 0 3.2 3.8M16.5 6.3h2.9a3 3 0 0 1-3.2 3.8M12 14v3.4M8.5 20.5h7M9.6 17.4h4.8\"/>", "trend_down": "<path d=\"M3 7.5l6 6 4-4 8 8\"/><path d=\"M15.2 17.5H21v-5.8\"/>", "trend_up": "<path d=\"M3 16.5l6-6 4 4 8-8\"/><path d=\"M15.2 6.5H21v5.8\"/>", "chart": "<path d=\"M3.5 20.5h17\"/><path d=\"M7 16.5V11M12 16.5V6.5M17 16.5v-4.5\"/>", "alert": "<path d=\"M10.3 4.3 2.9 17.6A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-2.9L13.7 4.3a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9.5v4.2M12 16.8h.01\"/>", "bulb": "<path d=\"M9.2 18h5.6M10.2 21h3.6\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z\"/>", "edit": "<path d=\"M4 20h4L19 9l-4-4L4 16v4z\"/><path d=\"M13.5 6.5l4 4\"/>", "coin": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M15.2 8.8a4.1 4.1 0 1 0 0 6.4M7.6 11h5.6M7.6 13.4h5.6\"/>", "check": "<path d=\"M4.5 12.5l4.6 4.5L19.5 7\"/>", "pin": "<path d=\"M9 3.5h6l-1 5 3.5 3.5v1.5h-11V12L10 8.5z\"/><path d=\"M12 13.5v7\"/>", "activity": "<path d=\"M3 12h4l2.5-6.5 5 13L17 12h4\"/>", "nav_log": "<path d=\"M4 20h4L19 9l-4-4L4 16v4z\"/>"};
+const ICONS={"camera": "<path d=\"M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20v10.5H4z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.4\"/>", "scale": "<rect x=\"3.5\" y=\"4\" width=\"17\" height=\"16\" rx=\"4\"/><path d=\"M8 10.5a4.6 4.6 0 0 1 8 0\"/><path d=\"M12 11.5l1.8-2.6\"/>", "moon": "<path d=\"M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z\"/>", "steps": "<path d=\"M8.2 3.5c1.6 0 2.6 1.9 2.6 4.4 0 2.2-.9 3.6-2.4 3.6S5.8 10 5.8 7.8c0-2.4.9-4.3 2.4-4.3z\"/><path d=\"M6.4 14.5h3.9v1.6a1.95 1.95 0 0 1-3.9 0z\"/><path d=\"M15.8 7.5c1.5 0 2.4 1.9 2.4 4.3 0 2.2-1.1 3.7-2.6 3.7s-2.4-1.4-2.4-3.6c0-2.5 1-4.4 2.6-4.4z\"/><path d=\"M13.7 18.5h3.9v.6a1.95 1.95 0 0 1-3.9 0z\"/>", "ruler": "<rect x=\"2.5\" y=\"8\" width=\"19\" height=\"8\" rx=\"1.6\"/><path d=\"M6.5 8v3M10 8v4M13.5 8v3M17 8v4\"/>", "battery": "<rect x=\"2.5\" y=\"7\" width=\"16.5\" height=\"10\" rx=\"2.5\"/><path d=\"M21.5 10.5v3\"/><path d=\"M6 10.5v3M9.5 10.5v3M13 10.5v3\"/>", "bolt": "<path d=\"M13 2.8 5 13.4h6.6l-1 7.8 8-10.7h-6.7z\"/>", "dumbbell": "<path d=\"M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11\"/>", "bike": "<circle cx=\"5.8\" cy=\"16.2\" r=\"3.3\"/><circle cx=\"18.2\" cy=\"16.2\" r=\"3.3\"/><path d=\"M5.8 16.2 9.5 9h6l2.7 7.2M9.5 9 8.4 6.5H6.5M15.5 9l-3.6 7.2H5.8\"/>", "bandage": "<rect x=\"2.6\" y=\"8.4\" width=\"18.8\" height=\"7.2\" rx=\"3.6\" transform=\"rotate(-45 12 12)\"/><path d=\"M10.2 10.2h.01M13.8 13.8h.01M10.2 13.8h.01M13.8 10.2h.01\"/>", "heart": "<path d=\"M20.4 8.8c0 5-8.4 10.7-8.4 10.7S3.6 13.8 3.6 8.8A4.3 4.3 0 0 1 12 6.6a4.3 4.3 0 0 1 8.4 2.2z\"/><path d=\"M6.5 12.2h2.7l1.4-2.2 2.3 4.4 1.4-2.2h3.2\"/>", "drop": "<path d=\"M12 3.2s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.6 12 3.2 12 3.2z\"/><path d=\"M9.3 14.4a2.8 2.8 0 0 0 2.4 2.6\"/>", "head": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M7.4 10.6 9.6 8.8l2 2.8 2.3-2.8 2.7 1.8\"/><path d=\"M9.2 15.6h5.6\"/>", "flower": "<circle cx=\"12\" cy=\"12\" r=\"2.3\"/><path d=\"M12 9.7c-1.6-2.6-1.6-4.6 0-6.2 1.6 1.6 1.6 3.6 0 6.2M14.3 12c2.6-1.6 4.6-1.6 6.2 0-1.6 1.6-3.6 1.6-6.2 0M12 14.3c1.6 2.6 1.6 4.6 0 6.2-1.6-1.6-1.6-3.6 0-6.2M9.7 12c-2.6 1.6-4.6 1.6-6.2 0 1.6-1.6 3.6-1.6 6.2 0\"/>", "pill": "<rect x=\"2.5\" y=\"9\" width=\"11.5\" height=\"6\" rx=\"3\"/><path d=\"M8.25 9v6\"/><circle cx=\"17.5\" cy=\"12\" r=\"3.8\"/><path d=\"M14.9 14.6l5.2-5.2\"/>", "note": "<path d=\"M14.5 3.2H6.6A1.6 1.6 0 0 0 5 4.8v14.4a1.6 1.6 0 0 0 1.6 1.6h10.8a1.6 1.6 0 0 0 1.6-1.6V7.7z\"/><path d=\"M14.5 3.2v4.5H19M8.5 12.5h7M8.5 16h4.5\"/>", "sparkle": "<path d=\"M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z\"/><path d=\"M18 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z\"/>", "clipboard": "<rect x=\"5\" y=\"4.5\" width=\"14\" height=\"16.5\" rx=\"2\"/><path d=\"M9 4.5v-.8a1.2 1.2 0 0 1 1.2-1.2h3.6A1.2 1.2 0 0 1 15 3.7v.8M8.8 10.5h6.4M8.8 14.5h4.2\"/>", "save": "<path d=\"M4.5 4.5h12.3l2.7 2.7v11.8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z\"/><path d=\"M8 4.5v4h7v-4M7.8 20v-5.5h8.4V20\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.6\"/><circle cx=\"12\" cy=\"12\" r=\".9\"/>", "calendar": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.2\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/>", "user": "<circle cx=\"12\" cy=\"8.2\" r=\"4\"/><path d=\"M4.6 20.5a7.4 7.4 0 0 1 14.8 0\"/>", "palette": "<path d=\"M12 3.2a8.8 8.8 0 0 0 0 17.6c1.1 0 1.7-.8 1.7-1.6 0-1.2-1-1.5-1-2.5 0-.9.7-1.6 1.6-1.6h2.4a4.1 4.1 0 0 0 4.1-4.1C20.8 6.7 16.9 3.2 12 3.2z\"/><circle cx=\"7.6\" cy=\"11.2\" r=\".9\"/><circle cx=\"10\" cy=\"7.4\" r=\".9\"/><circle cx=\"14.6\" cy=\"7.4\" r=\".9\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M5.5 18.5l1.3-1.3M17.2 6.8l1.3-1.3\"/>", "phone": "<rect x=\"6.5\" y=\"2.8\" width=\"11\" height=\"18.4\" rx=\"2.5\"/><path d=\"M11 17.6h2\"/>", "sliders": "<path d=\"M4 6h10M4 12h4M12 12h8M4 18h12\"/><circle cx=\"17\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"18\" r=\"2\"/>", "flame": "<path d=\"M12 21c-3.8 0-6.4-2.6-6.4-6.1 0-3.2 2.2-5.3 3.5-7.4.5 1.6 1.2 2.7 2.4 3.2.3-3.2 1.6-5.7 3.8-7.4-.1 3.1 2.9 5.6 2.9 10.3C18.2 18 15.6 21 12 21z\"/><path d=\"M12 21c-1.5 0-2.6-1-2.6-2.5 0-1.6 1.3-2.5 2.2-3.8.9 1.2 3 2.2 3 3.8 0 1.5-1.1 2.5-2.6 2.5z\"/>", "trophy": "<path d=\"M7.5 4.5h9v5a4.5 4.5 0 0 1-9 0z\"/><path d=\"M7.5 6.3H4.6a3 3 0 0 0 3.2 3.8M16.5 6.3h2.9a3 3 0 0 1-3.2 3.8M12 14v3.4M8.5 20.5h7M9.6 17.4h4.8\"/>", "trend_down": "<path d=\"M3 7.5l6 6 4-4 8 8\"/><path d=\"M15.2 17.5H21v-5.8\"/>", "trend_up": "<path d=\"M3 16.5l6-6 4 4 8-8\"/><path d=\"M15.2 6.5H21v5.8\"/>", "chart": "<path d=\"M3.5 20.5h17\"/><path d=\"M7 16.5V11M12 16.5V6.5M17 16.5v-4.5\"/>", "alert": "<path d=\"M10.3 4.3 2.9 17.6A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-2.9L13.7 4.3a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9.5v4.2M12 16.8h.01\"/>", "bulb": "<path d=\"M9.2 18h5.6M10.2 21h3.6\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z\"/>", "edit": "<path d=\"M4 20h4L19 9l-4-4L4 16v4z\"/><path d=\"M13.5 6.5l4 4\"/>", "coin": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M15.2 8.8a4.1 4.1 0 1 0 0 6.4M7.6 11h5.6M7.6 13.4h5.6\"/>", "check": "<path d=\"M4.5 12.5l4.6 4.5L19.5 7\"/>", "pin": "<path d=\"M9 3.5h6l-1 5 3.5 3.5v1.5h-11V12L10 8.5z\"/><path d=\"M12 13.5v7\"/>", "activity": "<path d=\"M3 12h4l2.5-6.5 5 13L17 12h4\"/>", "nav_log": "<path d=\"M4 20h4L19 9l-4-4L4 16v4z\"/>", "cutlery": "<path d=\"M7 3v7a2 2 0 0 0 2 2v9M5 3v5M9 3v5M16.5 3c-1.7 1.2-2.5 3.6-2.5 6.5 0 1.4.9 2.5 2.5 2.5v9\"/>"};
 function ico(n,s=18,cls=""){ const p=ICONS[n]; if(!p) return ""; return `<svg class="ico${cls?" "+cls:""}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`; }
 function icoTile(n){ return `<span class="ico-tile">${ico(n,18)}</span>`; }
 const MEAS_FIELDS = [
@@ -4072,6 +4092,9 @@ function getTrackingGroups(){
       {key:"recovery",   lbl:"Palautuminen (1–5)", icon:"battery"},
       {key:"motivation", lbl:"Yleinen vire (1–5)", icon:"bolt"},
     ]},
+    {label:"Ravinto", items:[
+      {key:"diet", lbl:"Ruokavalio (pysyitkö suunnitelmassa)", icon:"cutlery"}, // v2.18.224
+    ]},
     {label:"Treeni", items:[
       {key:"training", lbl:"Treenipäivän merkintä", icon:"dumbbell"},
       {key:"cardio",   lbl:"Cardio", icon:"bike"},
@@ -4094,7 +4117,7 @@ function initTracking(){
   // Uusi käyttäjä — kaikki kiinni, käyttäjä valitsee itse
   return {weight:false,sleep:false,steps:false,recovery:false,motivation:false,
     training:false,cardio:false,injury:false,bp:false,bloodSugar:false,migraine:false,
-    menstrual:false,medications:false,notes:false};
+    menstrual:false,medications:false,notes:false,diet:false};
 }
 
 function initTrackingAllOn(){
@@ -4123,6 +4146,7 @@ function inferTrackingFromEntries(entries){
     menstrual: S.settings.gender!=="male" && some(e=>e.menstrual_start||e.menstrual_pain!=null||e.menstrual_mood!=null||e.menstrual_bloating),
     medications: some(e=>e.meds&&Object.values(e.meds).some(m=>m.taken)),
     notes: some(e=>(e.notes||"").trim()!==""),
+    diet: some(e=>e.diet!=null),
   };
 }
 
@@ -4191,7 +4215,7 @@ function renderTrackingSection(){
 
 function applyTrackingVisibility(){
   applyNavVisibility();
-  ['weight','sleep','steps','recovery','motivation'].forEach(k=>{
+  ['weight','sleep','steps','recovery','motivation','diet'].forEach(k=>{
     const el=document.getElementById("track-"+k+"-wrap");
     if(el) el.style.display=trk(k)?"":"none";
   });
@@ -4244,7 +4268,7 @@ function renderSetupScreen(){
   // v2.18.102: aloituksen ajaksi pois päiväys, viikkonauha ja alapalkki (niillä ei voi vielä tehdä mitään)
   document.documentElement.classList.toggle("su-on",isNew);
   if(!isNew){el.style.display="none";return;}
-  ['weight','sleep','steps','recovery','motivation'].forEach(k=>{
+  ['weight','sleep','steps','recovery','motivation','diet'].forEach(k=>{
     const w=document.getElementById("track-"+k+"-wrap"); if(w) w.style.display="none";
   });
   const tog=document.getElementById("extra-toggle"); if(tog) tog.style.display="none";
@@ -4415,6 +4439,7 @@ let S = {
   cardio_type: "", cardio_duration: null, cardio_hr_min: null, cardio_hr_max: null,
   // Julkaisu 1 (v2.9): rakenteinen lisädata. Puuttuva ≠ "ei tapahtunut" / "normaali".
   training_outcome: null, training_modifications: [], day_factors: [],
+  diet: null, diet_note: "", // v2.18.224: "yes" | "partial" | "no"
   day_state_snapshot: null, day_state_model_version: null, day_state_snapshot_locked_at: null,
   showDayFactors: false, showTrainingMods: false,
   // Persisted
@@ -4751,6 +4776,7 @@ function hasMeaningfulEntry(e){
     (e.notes||"").trim()!==""||(e.injury_notes||"").trim()!==""||
     hasMeaningfulInjuryItems(getInjuryItems(e))||
     (Array.isArray(e.day_factors)&&e.day_factors.length>0)||   // pelkkä poikkeamatagi (esim. Sairas) on validi kirjaus
+    e.diet!=null||
     e.training_outcome!=null||
     (e.meds&&Object.values(e.meds).some(m=>m.taken));
 }
@@ -5243,6 +5269,7 @@ function renderLog() {
   renderSetupScreen();
   renderStars("recovery",S.recovery,"var(--green)");
   renderStars("motivation",S.motivation,"var(--blue)");
+  renderDiet();
 
   document.getElementById("extra-arrow").textContent=S.showExtra?"▴":"▾";
   document.getElementById("extra-label").textContent=S.showExtra?"Piilota lisäseurannat":"Näytä lisäseurannat";
@@ -5344,7 +5371,7 @@ function hasMeaningfulFormData(ds, dow){
     hasMeaningfulInjuryItems(S.injury_items)||
     (S.injury_notes||"").trim()!==""||
     S.migraine||S.menstrual_start||S.menstrual_pain!=null||S.menstrual_mood!=null||S.menstrual_bloating===true||
-    (S.day_factors||[]).length>0||
+    (S.day_factors||[]).length>0||S.diet!=null||
     (S.training_done&&S.training_outcome!=null);
 }
 
@@ -5413,6 +5440,7 @@ function autoSaveEntry(ds){
     training_outcome:S.training_done?S.training_outcome:null,
     training_modifications:S.training_done?[...(S.training_modifications||[])]:[],
     day_factors:[...(S.day_factors||[])],
+    diet:S.diet??null, diet_note:S.diet!=null&&S.diet!=="yes"?(S.diet_note||"").trim():"",
     // Snapshot kirjoitetaan sellaisenaan: se lukitaan vain setTrainingOutcome():ssa, autosave ei koskaan luo eikä muuta sitä.
     day_state_snapshot:S.day_state_snapshot??null,
     day_state_model_version:S.day_state_model_version??null,
@@ -5654,7 +5682,10 @@ function buildWeekRecap(weekStart){
   R.dayState={...ds, n:ds.loaded+ds.normal+ds.recovered};
   // Poikkeamat: tagien päivämäärät
   const fc={}; ents.forEach(e=>(e.day_factors||[]).forEach(f=>{fc[f]=(fc[f]||0)+1;}));
+  if(trk("diet")) delete fc.unusual_eating; // näkyy Ruokavalio-rivillä
   R.factors=Object.entries(fc).map(([id,n])=>({id,n,l:(DAY_FACTORS.find(f=>f.id===id)||{l:id}).l}));
+  // v2.18.224 Ruokavalio
+  if(trk("diet")){ const dc={yes:0,partial:0,no:0}; ents.forEach(e=>{ const d=dietOf(e); if(d) dc[d]++; }); R.diet=dc.yes+dc.partial+dc.no?dc:null; }
   // Kivut: kunkin kehonosan viimeisin tila viikon sisällä
   if(trk("injury")){
     const last={};
@@ -5714,6 +5745,7 @@ function weekRecapHTML(R,{compact=false,dismissable=false}={}){
     const d=R.dayState;
     secs.push(sec("battery","Päivän tila treenipäivinä",chips([["Kuormittunut",d.loaded],["Tavanomainen",d.normal],["Palautunut",d.recovered]])));
   }
+  if(R.diet) secs.push(sec("cutlery","Ruokavalio",chips([["Suunnitelman mukaan",R.diet.yes],["Osittain",R.diet.partial],["Poikkesi",R.diet.no]])));
   if(R.factors.length) secs.push(sec("calendar","Poikkeamat",`<div class="wr-tags">${R.factors.map(f=>`<span class="wr-tag">${f.l}<b>${f.n} pv</b></span>`).join("")}</div>`));
   return `<div class="card wr">${head}
     ${tiles.length?`<div class="ws-stats wr-tiles">${tiles.join("")}</div>`:""}
@@ -5832,7 +5864,7 @@ function saveDraft(){
     menstrual_start:S.menstrual_start,menstrual_pain:S.menstrual_pain,menstrual_mood:S.menstrual_mood,menstrual_bloating:S.menstrual_bloating,
     migraine:S.migraine,migraine_severity:S.migraine_severity,training_done:S.training_done,training_load:S.training_load,
     training_type:S.training_type,cardio_done:S.cardio_done,cardio_type:S.cardio_type,cardio_duration:S.cardio_duration,cardio_hr_min:S.cardio_hr_min,cardio_hr_max:S.cardio_hr_max,training_notes:S.training_notes,
-    training_outcome:S.training_outcome,training_modifications:[...(S.training_modifications||[])],day_factors:[...(S.day_factors||[])],
+    training_outcome:S.training_outcome,training_modifications:[...(S.training_modifications||[])],day_factors:[...(S.day_factors||[])],diet:S.diet??null,diet_note:S.diet_note||"",
     day_state_snapshot:S.day_state_snapshot,day_state_model_version:S.day_state_model_version,day_state_snapshot_locked_at:S.day_state_snapshot_locked_at,
     field_changed_at:{...(S.field_changed_at||{})},planned_lightening:S.planned_lightening??null,
     showExtra:S.showExtra};
@@ -5847,6 +5879,7 @@ function loadR1Fields(src){
   S.training_outcome=src.training_outcome??null;
   S.training_modifications=Array.isArray(src.training_modifications)?[...src.training_modifications]:[];
   S.day_factors=Array.isArray(src.day_factors)?[...src.day_factors]:[];
+  S.diet=DIET_OPTS.some(o=>o.id===src.diet)?src.diet:null; S.diet_note=typeof src.diet_note==="string"?src.diet_note:"";
   S.day_state_snapshot=src.day_state_snapshot??null;
   S.day_state_model_version=src.day_state_model_version??null;
   S.day_state_snapshot_locked_at=src.day_state_snapshot_locked_at??null;
@@ -6694,6 +6727,8 @@ function trendCardsHTML(start,end,curr,prev,rangeShortLabel,D){
     h+=tcard({icon:"scale",title:"Paino",meta:"ka",value:`${fiN(curr.avgWeight)} kg`,sub,body:chart,
       foot:[`punnittu ${nW}/${curr.totalDays} pv`,curr.minWeight!=null&&curr.maxWeight!=null&&curr.maxWeight>curr.minWeight?`${fiN(curr.minWeight)}–${fiN(curr.maxWeight)} kg`:"",goalTxt].filter(Boolean).join(" · ")});
   }
+  // 3b. Ruokavalio (v2.18.224): päivät suunnitelman mukaan, ei värejä eikä putkia
+  const dk=dietTrendCard(start,end,curr.totalDays); if(dk) h+=dk;
   // 4. Uni
   if(curr.avgSleep!=null){
     const goal=g.sleepHours||7, sl=ue.filter(e=>e.sleep!=null), below=sl.filter(e=>e.sleep<goal).length;
@@ -6720,6 +6755,17 @@ function trendCardsHTML(start,end,curr,prev,rangeShortLabel,D){
   // 9. Kivut
   h+=buildInjurySummaryHTML(start,end);
   return h;
+}
+function dietTrendCard(start,end,total){
+  if(!trk("diet")) return "";
+  const ue=Object.values(S.entries).filter(e=>e.date>=start&&e.date<=end), c={yes:0,partial:0,no:0}; ue.forEach(e=>{ const d=dietOf(e); if(d) c[d]++; });
+  const n=c.yes+c.partial+c.no; if(!n) return "";
+  const m=new Date(end+"T00:00:00"); m.setDate(m.getDate()-(m.getDay()+6)%7); const wk=[];
+  for(let k=7;k>=0;k--){ const a=new Date(m); a.setDate(m.getDate()-7*k); let y=0; for(let d=0;d<7;d++){ const x=new Date(a); x.setDate(a.getDate()+d); const ds=iso(x); if(ds<=end&&dietOf(S.entries[ds])==="yes") y++; } wk.push({label:`${a.getDate()}.${a.getMonth()+1}.`,n:y}); }
+  const notes=ue.filter(e=>e.diet_note&&(e.diet==="partial"||e.diet==="no")).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3)
+    .map(e=>`<div class="tc-row"><span>${shortD(new Date(e.date+"T00:00:00"))} · ${esc(e.diet_note)}</span><b>${e.diet==="no"?"poikkesi":"osittain"}</b></div>`).join("");
+  return tcard({icon:"cutlery",title:"Ruokavalio",meta:"suunnitelman mukaan",value:`${c.yes}<small> / ${n} pv</small>`,sub:[c.partial?`osittain ${c.partial}`:"",c.no?`poikkesi ${c.no}`:""].filter(Boolean).join(" · "),
+    body:(wk.some(w=>w.n)?buildWeekBars(wk,90):"")+notes,foot:`${wk.some(w=>w.n)?"suunnitelman mukaiset päivät viikoittain, 8 viikkoa · ":""}kirjattu ${n}/${total} pv`});
 }
 function sparseBP(start,end){ const sp=sparsePts(e=>e.bp_sys!=null&&e.bp_dia!=null,start,end); if(sp.pts.length<2) return null;
   return {chart:buildBPChart(sp.pts.map(e=>({label:shortD(new Date(e.date+"T00:00:00")),sys:e.bp_sys,dia:e.bp_dia,date:e.date})),130),foot:sp.ext?`käyrässä viimeiset ${sp.pts.length} mittausta`:""}; }
@@ -6887,6 +6933,7 @@ function aiDayLine(e){
   }
   if(trk("cardio")&&e.cardio_done) p.push(`cardio${e.cardio_type?` (${e.cardio_type}${e.cardio_duration?`, ${e.cardio_duration} min`:""})`:""}`);
   if((e.day_factors||[]).length) p.push(`päivän poikkeamat: ${e.day_factors.map(f=>aiLabel(DAY_FACTORS,f)).join(", ")}`);
+  if(DIET_OPTS.some(o=>o.id===e.diet)) p.push(`ruokavalio: ${DIET_OPTS.find(o=>o.id===e.diet).t}${e.diet_note?` (${e.diet_note})`:""}`);
   if(trk("injury")){
     const pain=aiPainText(e); if(pain) p.push(`kivut: ${pain}`);
     if(e.injury_notes) p.push(`kipuhuomio: "${e.injury_notes}"`);
@@ -8206,6 +8253,9 @@ function renderGenderSection(){
 // v2.18.111: pilotin Mitä uutta = vain käyttäjälle merkittävät muutokset päivittäin ryhmiteltynä (ei versioita, ei korjauslokia).
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
+  {d:"30.11.2026", items:[
+    "Uusi valinnainen seuranta: Ruokavalio. Ota käyttöön kohdasta Mitä seuraat. Kirjaa-näkymässä vastaat yhdellä napautuksella, menikö päivä suunnitelman mukaan (Kyllä / Osittain / Ei), ja Trendeissä näet, montako päivää viikossa pysyit suunnitelmassa painon rinnalla."
+  ]},
   {d:"27.11.2026", items:[
     "Kirjaa-näkymässä paino, uni ja askeleet ovat nyt matalina riveinä: luvut samassa linjassa ja − ja + oikealla. Tyhjää tilaa jää vähemmän, ja uni näkyy aina minuutteineen (esim. 7 h 00 min).",
     "Treenin lopussa on nyt yksi selvä nappi: Lopeta ja tallenna. Yläreunan Lopeta-nappi piiloutuu, kun lopetusnäkymä on auki.",
@@ -8462,7 +8512,7 @@ async function exportCSV(){
   // jotta vanhojen sarakkeiden nimet, paikat ja merkitys eivät muutu. Lue sarakkeet nimen perusteella.
   // Periaatteet: canonical enum-arvot (ei UI-tekstejä), listat LIST_DELIM-erottimella,
   // puuttuva/tyhjä = tyhjä solu (ei "none"/"normal"), snapshot viedään sellaisena kuin se lukittiin.
-  const CSV_SCHEMA_VERSION=3; // v3 (v2.11.5): kenttäkohtaiset muutosajat ja suunniteltu kevennys lisätty loppuun
+  const CSV_SCHEMA_VERSION=4; // v3 (v2.11.5): kenttäkohtaiset muutosajat ja suunniteltu kevennys lisätty loppuun; v4 (v2.18.224): diet, diet_note loppuun
   const R1_HDR=["training_outcome","training_modifications","day_factors",
     "injury_items", // rakenteinen kipulista: bodyPart:painLevel:direction:resolved, kohteet LIST_DELIM-erottimella
     "day_state_complete","day_state_body","day_state_energy","day_state_reasons",
@@ -8471,7 +8521,7 @@ async function exportCSV(){
     "day_state_model_version","day_state_snapshot_locked_at",
     "created_at","updated_at","csv_schema_version",
     "recovery_changed_at","energy_changed_at","pain_changed_at",
-    "day_state_recovery_changed_at","day_state_energy_changed_at","day_state_pain_changed_at","planned_lightening"];
+    "day_state_recovery_changed_at","day_state_energy_changed_at","day_state_pain_changed_at","planned_lightening","diet","diet_note"];
   meds.forEach(m=>{hdr.push(`${m.name}_otettu`,`${m.name}_annos_${m.unit||"mg"}`);});
   const rows=Object.values(S.entries).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{
     const injItems2=getInjuryItems(e);
@@ -8493,7 +8543,8 @@ async function exportCSV(){
       v(e.created_at),v(e.updated_at),CSV_SCHEMA_VERSION);
     const fc=e.field_changed_at||{}, sc=(snap&&snap.inputs_changed_at)||{};
     cols.push(v(fc.recovery),v(fc.motivation),v(fc.injury),v(sc.recovery),v(sc.motivation),v(sc.injury),
-      e.planned_lightening===true?"true":e.planned_lightening===false?"false":"");
+      e.planned_lightening===true?"true":e.planned_lightening===false?"false":"",
+      DIET_OPTS.some(o=>o.id===e.diet)?e.diet:"",e.diet_note||"");
     return cols.map(csvCell).join(",");
   });
   const csv="\ufeff"+[[...hdr,...R1_HDR].map(csvCell).join(","),...rows].join("\r\n");
@@ -9005,6 +9056,8 @@ function normalizeImportedData(d){
       if("field_changed_at" in e){ const f=e.field_changed_at; if(!f||typeof f!=="object"||Array.isArray(f)) delete e.field_changed_at;
         else Object.keys(f).forEach(k=>{ if(typeof f[k]!=="string"||isNaN(Date.parse(f[k]))) f[k]=null; }); }
       if("planned_lightening" in e && e.planned_lightening!==true && e.planned_lightening!==false) e.planned_lightening=null;
+      if("diet" in e && !DIET_OPTS.some(o=>o.id===e.diet)) e.diet=null;
+      if("diet_note" in e && typeof e.diet_note!=="string") e.diet_note="";
       if(!hasMeaningfulEntry(e)) delete d.entries[key];
     });
   }
@@ -9168,6 +9221,23 @@ function toggleTrainingMod(id){
   if(id==="deliberate_lightening"&&!S.training_modifications.includes(id)) S.planned_lightening=null;
   haptic(6); saveDraft(); scheduleAutoSave(); renderTrainingSection();
 }
+// v2.18.224 Ruokavalio: yksi napautus, toinen samaan poistaa. "Ei" merkitsee myös poikkeamatagin "Poikkeava ruokailu",
+// jotta viikkoraportti, tekoälyanalyysi ja CSV toimivat kuten ennen. Kun seuranta on päällä, tagia ei näytetä erikseen poikkeamissa.
+const DIET_OPTS=[{id:"yes",l:"Kyllä",t:"suunnitelman mukaan"},{id:"partial",l:"Osittain",t:"osittain"},{id:"no",l:"Ei",t:"poikkesi"}];
+function dietOf(e){ if(!e) return null; if(DIET_OPTS.some(o=>o.id===e.diet)) return e.diet; return (e.day_factors||[]).includes("unusual_eating")?"no":null; }
+function setDiet(v){
+  S.diet=S.diet===v?null:v;
+  const a=(S.day_factors||[]).filter(x=>x!=="unusual_eating"); S.day_factors=S.diet==="no"?[...a,"unusual_eating"]:a;
+  if(S.diet==null||S.diet==="yes") S.diet_note="";
+  haptic(6); renderDiet(); renderDayFactors(); saveDraft();
+  updateSaveBtn(S.date,new Date(S.date+"T00:00:00").getDay());
+}
+function renderDiet(){
+  const c=document.getElementById("stars-diet"); if(!c) return;
+  c.querySelectorAll("button").forEach((b,i)=>{ const on=S.diet===DIET_OPTS[i].id; b.className=on?"active":""; b.setAttribute("aria-pressed",on?"true":"false"); });
+  const n=document.getElementById("inp-diet-note"); if(n){ const show=S.diet==="partial"||S.diet==="no"; n.style.display=show?"":"none"; if(document.activeElement!==n) n.value=S.diet_note||""; }
+}
+function visibleDayFactors(){ return DAY_FACTORS.filter(f=>!(f.id==="unusual_eating"&&trk("diet"))); }
 function toggleDayFactor(id){
   const a=S.day_factors||[];
   S.day_factors=a.includes(id)?a.filter(x=>x!==id):[...a,id];
@@ -9179,10 +9249,10 @@ function renderDayFactors(){
   const el=document.getElementById("day-factors"); if(!el) return;
   if(localStorage.getItem("seuranta-setup-done")!=="1"){el.style.display="none";return;}
   el.style.display="block";
-  const sel=S.day_factors||[];
+  const vis=visibleDayFactors(), sel=(S.day_factors||[]).filter(id=>vis.some(f=>f.id===id));
   // v2.18.127: valinnan jälkeenkin osion saa suljettua; suljettuna näkyy tiivis rivi valinnoista
   if(!S.showDayFactors&&sel.length){
-    const names=DAY_FACTORS.filter(f=>sel.includes(f.id)).map(f=>f.l).join(", ");
+    const names=vis.filter(f=>sel.includes(f.id)).map(f=>f.l).join(", ");
     el.innerHTML=`<button onclick="S.showDayFactors=true;renderDayFactors()" class="df-open df-set" aria-label="Muokkaa päivän poikkeamia">${ico("alert",20,"df-ico")}<span class="df-txt"><b>${esc(names)}</b><small>Päivässä poikkeavaa</small></span><span class="df-plus">›</span></button>`;
     return;
   }
@@ -9191,7 +9261,7 @@ function renderDayFactors(){
     return;
   }
   el.innerHTML=`<div class="df-head"><span class="lbl-small" style="margin:0">Päivässä jotain poikkeavaa</span><button onclick="S.showDayFactors=false;renderDayFactors()" class="df-close" aria-label="Sulje">×</button></div>
-    <div class="chips">${DAY_FACTORS.map(f=>`<button class="chip${sel.includes(f.id)?" on":""}" aria-pressed="${sel.includes(f.id)}" onclick="toggleDayFactor('${f.id}')">${f.l}</button>`).join("")}</div>`;
+    <div class="chips">${vis.map(f=>`<button class="chip${sel.includes(f.id)?" on":""}" aria-pressed="${sel.includes(f.id)}" onclick="toggleDayFactor('${f.id}')">${f.l}</button>`).join("")}</div>`;
 }
 
 // ═══ JATKUVAN KIVUN TARJOUS (v2.10) ═══════════════════════════════
