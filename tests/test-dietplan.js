@@ -1,0 +1,68 @@
+// v2.18.225: Ruokavalion lunttilappu. Oma tai valmentajan ruokavalio tekstinä: ## = päivätyypin välilehti, "1." tai "Aamupala:" = ateria,
+// (P · HH · R · kcal) = makrot, Yhteensä: = päivän summa, muu teksti sellaisenaan. Aterian ja päivän summa riveistä, jos omaa ei ole.
+// Avautuu Ruokavalio-kortista, välilehti muistetaan, ateria avaa ruokakohtaiset makrot, näyttö pidetään päällä, muokkaus säilyttää edellisen version.
+const { chromium, devices } = require('playwright');
+const fs = require('fs'), path = require('path');
+let pass=0, fail=0;
+const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+msg); };
+const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.txt'),'utf8'); // keksitty esimerkki
+(async()=>{
+  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/opt/pw-browsers/chromium')?'/opt/pw-browsers/chromium':undefined)});
+  const ctx=await b.newContext({...devices['Pixel 7'],serviceWorkers:'block'});
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r=>r.abort());
+  await ctx.addInitScript(()=>{ window.__jdlgAuto=true; window.__wl=0;
+    try{ Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{ window.__wl++; return {release:async()=>{ window.__wl--; }}; }}}); }catch(_){}
+    try{ Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{ window.__clip=t; }}}); }catch(_){} });
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('http://localhost:8765/index.html');
+  await p.evaluate(()=>{ localStorage.clear(); localStorage.setItem('seuranta-setup-done','1'); localStorage.setItem('jarkale-news-seen','["x"]'); localStorage.setItem('jarkale-fb-later',String(Date.now()));
+    localStorage.setItem('seuranta-settings',JSON.stringify({theme:'dark',tracking:{weight:true,diet:true}})); });
+  await p.reload(); await p.waitForFunction(()=>typeof dpOpen==='function'); await p.waitForTimeout(300);
+
+  console.log('\nTulkinta');
+  const r=await p.evaluate(t=>{ const d=parseDietPlan(t); return {n:d.map(x=>x.name), tot:dpFmt(d[0].total), m1:dpFmt(d[0].meals[0].total), m1i:d[0].meals[0].items.map(i=>i.text), m3:[d[0].meals[2].sub,dpFmt(d[0].meals[2].total)],
+    rest:d[1].meals.map(m=>[m.title,m.items.map(i=>i.text).join('|')]), notes:d[2].paras.length, free:parseDietPlan('Syön kolme kertaa päivässä.\nEi herkkuja arkena.') }; },PLAN);
+  ok(r.n.join(',')==='Treenipäivä,Lepopäivä,Huomiot','## tekee päivätyypit');
+  ok(r.tot.replace(/\s/g,' ')==='P 112 · HH 172 · R 20 · 1 350 kcal','Yhteensä-rivi näytetään sellaisenaan');
+  ok(r.m1==='P 35 · HH 45 · R 6,5 · 410 kcal','aterian summa lasketaan rivien makroista, kun omaa summaa ei ole');
+  ok(r.m1i.join('|')==='Kaurahiutale 80 g|Proteiinijauhe 30 g|Mustikka 100 g (muutkin marjat käy)','rivit erotellaan ·-merkistä, makrosulkeet eivät pilkkoudu, muu sulkuteksti säilyy');
+  ok(r.m3[0]==='2 h ennen treeniä'&&r.m3[1]==='P 40 · HH 80 · R 10 · 570 kcal','ajoitus ja aterian oma summa tunnistetaan');
+  ok(JSON.stringify(r.rest)===JSON.stringify([['Aamupala','kaurapuuro ja marjoja'],['Lounas','kanaa tai kalaa, riisiä ja salaattia'],['Iltapala','raejuusto ja hedelmä']]),'vapaa teksti: Aamupala: … on ateria ja sen ruoat');
+  ok(r.notes===2,'Huomiot näytetään tekstinä');
+  ok(r.free.length===1&&r.free[0].paras.length===2&&!r.free[0].meals.length,'pelkkä vapaa teksti ilman rakennetta näkyy sellaisenaan');
+
+  console.log('\nKäyttö');
+  ok((await p.textContent('#dp-link')).includes('Lisää oma ruokavalio'),'ilman suunnitelmaa: + Lisää oma ruokavalio');
+  await p.click('#dp-link'); await p.waitForTimeout(150);
+  ok(await p.locator('#dp-ta').isVisible(),'ensimmäisellä kerralla avautuu kirjoitusnäkymä');
+  await p.getByRole('button',{name:'Kopioi tekoälypyyntö'}).click(); await p.waitForTimeout(100);
+  ok(await p.evaluate(()=>/Älä muuta ruokia, määriä tai lukuja/.test(window.__clip||'')),'tekoälypyyntö kopioituu (ei muuta lukuja)');
+  await p.fill('#dp-ta',PLAN); await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('seuranta-settings')).dietPlan.text.startsWith('## Treenipäivä')),'suunnitelma tallentuu asetuksiin (kulkee varmuuskopiossa ja Drivessa)');
+  ok(await p.locator('.dp-tabs .chip').count()===3,'välilehdet päivätyypeittäin');
+  ok(await p.evaluate(()=>window.__wl===1),'näyttö pidetään päällä, kun suunnitelma on auki');
+  ok(!(await p.locator('.dp-it small').count()),'ruokakohtaiset makrot piilossa oletuksena');
+  await p.locator('.dp-meal .dp-mh').first().click(); await p.waitForTimeout(100);
+  ok(await p.locator('.dp-meal').first().locator('small').count()===2,'aterian napautus avaa ruokakohtaiset makrot');
+  await p.getByRole('button',{name:'Lepopäivä'}).click(); await p.waitForTimeout(100);
+  ok((await p.textContent('#dp-view')).includes('kanaa tai kalaa'),'välilehden vaihto');
+  await p.getByRole('button',{name:'Sulje'}).click(); await p.waitForTimeout(100);
+  ok(await p.evaluate(()=>window.__wl===0&&!document.getElementById('dp-view')),'sulkeminen vapauttaa näytön');
+  ok((await p.textContent('#dp-link')).includes('Näytä ruokavalio'),'Kirjaa-kortissa: Näytä ruokavalio');
+  await p.click('#dp-link'); await p.waitForTimeout(150);
+  ok(await p.evaluate(()=>document.querySelector('.dp-tabs .chip.on').textContent==='Lepopäivä'),'viimeksi katsottu välilehti muistetaan');
+
+  console.log('\nMuokkaus ja versiot');
+  await p.getByRole('button',{name:'Muokkaa'}).click(); await p.waitForTimeout(100);
+  await p.fill('#dp-ta',PLAN.replace('Riisi 60 g','Riisi 80 g')); await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(150);
+  const st=await p.evaluate(()=>S.settings.dietPlan);
+  ok(st.text.includes('Riisi 80 g')&&st.prev&&st.prev.text.includes('Riisi 60 g'),'tallennus säilyttää edellisen version');
+  await p.getByRole('button',{name:'Muokkaa'}).click(); await p.waitForTimeout(100);
+  await p.getByRole('button',{name:'Palauta edellinen versio'}).click(); await p.waitForTimeout(200);
+  const st2=await p.evaluate(()=>S.settings.dietPlan);
+  ok(st2.text.includes('Riisi 60 g')&&st2.prev.text.includes('Riisi 80 g'),'edellisen version palautus (nykyinen jää edelliseksi)');
+  const imp=await p.evaluate(()=>{ const keep=S.settings.dietPlan; applyBackupData({entries:{},settings:{dietPlan:123}}); const bad=S.settings.dietPlan; return bad===keep; });
+  ok(imp,'virheellinen suunnitelma varmuuskopiossa ohitetaan (nykyinen säilyy)');
+  ok(!errs.length,'ei JS-virheitä'+(errs.length?': '+errs.join(' | '):''));
+  console.log(`\n${pass}/${pass+fail} läpi`); await b.close(); process.exit(fail?1:0);
+})();

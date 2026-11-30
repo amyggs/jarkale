@@ -1968,6 +1968,27 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 #view-log>#track-diet-wrap{grid-column:1 / -1!important;}
 #stars-diet button{font-size:14px;}
 #inp-diet-note{width:100%;margin-top:8px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font:inherit;font-size:13px;padding:9px 12px;box-sizing:border-box;}
+/* v2.18.225: ruokavalion lunttilappu (koko näytön näkymä) */
+.dp-link{display:block;margin:10px 0 0;padding:4px 0;background:none;border:none;color:var(--accent,var(--blue));font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left;}
+.dp-view{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 24px);}
+.dp-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.dp-top h2{flex:1;margin:0;font-size:20px;}
+.dp-top button{background:var(--surf2);border:1px solid var(--bord);color:var(--text);border-radius:10px;font:inherit;font-size:14px;font-weight:600;padding:8px 12px;cursor:pointer;}
+.dp-tabs{margin-bottom:10px;}
+.dp-sum{font-size:14px;color:var(--dim);margin:2px 2px 10px;}
+.dp-sum b{color:var(--text);}
+.dp-meal{margin-bottom:10px;}
+.dp-mh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;background:none;border:none;color:var(--text);font:inherit;text-align:left;padding:0;cursor:pointer;}
+.dp-mh b{font-size:16px;}
+.dp-mh span{font-size:13px;color:var(--dim);}
+.dp-mh .dp-mm{margin-left:auto;}
+.dp-it{font-size:17px;line-height:1.45;padding:3px 0;}
+.dp-it small{display:block;font-size:12.5px;color:var(--dim);}
+.dp-p{font-size:15px;line-height:1.5;margin:0 0 8px;white-space:pre-wrap;}
+.dp-ed textarea{width:100%;min-height:52vh;box-sizing:border-box;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font:inherit;font-size:14px;line-height:1.45;padding:10px 12px;}
+.dp-ed .dp-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.dp-ed .dp-acts button{flex:1 1 auto;}
+.dp-hint{font-size:13px;color:var(--dim);line-height:1.45;margin:8px 0;}
 /* v2.18.222: puhelimessa paino, uni ja askeleet riveinä: otsikko vasemmalla (yhteinen leveys --lw, logFit), luku samassa sarakkeessa, − ja + oikealla.
    Kortti ei jää puolityhjäksi (Akun havainto Uni-kortista), ja asettelu on sama kaikilla leveyksillä ja tekstikoilla. Tabletti ennallaan (row3). */
 @media (max-width:699px){
@@ -2256,6 +2277,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
           <button onclick="setDiet('no')" aria-pressed="false">Ei</button>
         </div>
         <input id="inp-diet-note" type="text" maxlength="120" placeholder="Mitä tapahtui? (valinnainen)" style="display:none" oninput="S.diet_note=this.value;updateSaveBtn(S.date,new Date(S.date+'T00:00:00').getDay())">
+        <button id="dp-link" class="dp-link" onclick="dpOpen()">Näytä ruokavalio</button>
       </div><!-- /track-diet-wrap -->
 
       <!-- Päivän tila -->
@@ -2500,7 +2522,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.224</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.225</span>
       </div>
     </div>
   </div>
@@ -2565,6 +2587,11 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.225", d:"marraskuu 2026", items:[
+    "Ruokavalion lunttilappu (Akun päätös 30.11. pilotin toiveen pohjalta): Ruokavalio-kortista \"Näytä ruokavalio\" / \"+ Lisää oma ruokavalio\" avaa koko näytön näkymän. Oma tai valmentajan ruokavalio tekstinä (S.settings.dietPlan): ## = päivätyypin välilehti, \"1.\" tai \"Aamupala:\" = ateria, (P · HH · R · kcal) = makrot, Yhteensä: = päivän summa, muu teksti sellaisenaan.",
+    "Aterian ja päivän summa näytetään suunnitelmasta; jos sitä ei ole, lasketaan rivien makroista (yhteenlasku, ei ravintolaskentaa). Ruokakohtaiset makrot aukeavat aterian napautuksella. Viimeksi katsottu välilehti muistetaan, näyttö pysyy päällä (Wake Lock) näkymän ollessa auki.",
+    "Muokkaus tekstinä, tallennus säilyttää edellisen version (Palauta edellinen versio). Kopioi tekoälypyyntö -nappi taulukon muuntamiseen. Kulkee varmuuskopiossa ja Drivessa asetusten mukana; varmuuskopion virheellinen suunnitelma ohitetaan. test-dietplan."
+  ]},
   {v:"2.18.224", d:"marraskuu 2026", items:[
     "Ruokavalio-seuranta (valinnainen, Mitä seuraat → Ravinto; Akun päätös 30.11. pilotin kysymyksen pohjalta): Kirjaa-näkymässä \"Ruokavalio suunnitelman mukaan?\" Kyllä / Osittain / Ei yhdellä napautuksella, toinen napautus poistaa. Osittain/Ei: valinnainen huomio. Ei kaloreita, ruokia eikä putkia.",
     "\"Ei\" merkitsee myös poikkeaman Poikkeava ruokailu (viikkoraportti, tekoäly, CSV ennallaan); seurannan ollessa päällä poikkeamaa ei näytetä erikseen. Vanhat Poikkeava ruokailu -merkinnät lasketaan Trendeissä Ei-päiviksi (dietOf).",
@@ -8254,6 +8281,7 @@ function renderGenderSection(){
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"30.11.2026", items:[
+    "Ruokavalion lunttilappu: tallenna oma tai valmentajan ruokavalio Ruokavalio-kortin kautta ja avaa se yhdellä napautuksella esimerkiksi kokatessa. Eri päivät (esim. treeni- ja lepopäivä) näkyvät välilehtinä, makrot aterioittain, ja näyttö pysyy päällä niin kauan kuin ruokavalio on auki.",
     "Uusi valinnainen seuranta: Ruokavalio. Ota käyttöön kohdasta Mitä seuraat. Kirjaa-näkymässä vastaat yhdellä napautuksella, menikö päivä suunnitelman mukaan (Kyllä / Osittain / Ei), ja Trendeissä näet, montako päivää viikossa pysyit suunnitelmassa painon rinnalla."
   ]},
   {d:"27.11.2026", items:[
@@ -9072,6 +9100,7 @@ function applyBackupData(d){
   const prev={e:Object.keys(S.entries),m:(S.measurements||[]).map(m=>m.date),s:(G.sessions||[]).map(x=>x.id),p:(G.programs||[]).map(x=>x.id)};
   if(d.entries) S.entries=d.entries;
   if(d.measurements) S.measurements=d.measurements;
+  if(d.settings&&d.settings.dietPlan!=null&&(typeof d.settings.dietPlan!=="object"||typeof d.settings.dietPlan.text!=="string")) delete d.settings.dietPlan; // v2.18.225
   if(d.settings) S.settings={...S.settings,...d.settings};
   // v2.17.0: salitreenit palautetaan vain, jos varmuuskopiossa on niitä (versio 6). Vanha varmuuskopio ei koske niihin.
   if(d.gym){ G={...G,...d.gym,activeId:d.gym.activeId||null,timer:{...G.timer,endsAt:null,pausedLeft:null}}; GU.mode="home"; }
@@ -9235,7 +9264,109 @@ function setDiet(v){
 function renderDiet(){
   const c=document.getElementById("stars-diet"); if(!c) return;
   c.querySelectorAll("button").forEach((b,i)=>{ const on=S.diet===DIET_OPTS[i].id; b.className=on?"active":""; b.setAttribute("aria-pressed",on?"true":"false"); });
+  const lk=document.getElementById("dp-link"); if(lk) lk.textContent=dpText()?"Näytä ruokavalio →":"+ Lisää oma ruokavalio";
   const n=document.getElementById("inp-diet-note"); if(n){ const show=S.diet==="partial"||S.diet==="no"; n.style.display=show?"":"none"; if(document.activeElement!==n) n.value=S.diet_note||""; }
+}
+// ═══ v2.18.225 RUOKAVALION LUNTTILAPPU ═══════════════════════════════
+// Oma tai valmentajan ruokavalio tekstinä (S.settings.dietPlan={text,updatedAt,prev}). Järkäle ei laske kaloreita eikä neuvo:
+// se näyttää suunnitelman. Tunnistaa vain: "## Otsikko" = päivätyyppi, "1." tai "Aamupala:" = ateria, "(P 14 · HH 55 · R 8 · 370 kcal)" = makrot,
+// "Yhteensä:" = päivän summa. Kaikki muu näkyy tekstinä sellaisenaan. Aterian ja päivän summa lasketaan rivien makroista vain, jos omaa summaa ei ole.
+const DP={open:false,edit:false,tab:null,openMeals:{},lock:null};
+const DP_AI_PROMPT=`Muuta alla oleva ruokavalio tähän tekstimuotoon. Älä muuta ruokia, määriä tai lukuja äläkä laske uusia lukuja. Jos alkuperäisessä ei ole makroja, jätä ne pois. Kirjoita vain lopputulos.
+
+Muoto:
+## Päivätyypin nimi (vain jos päivätyyppejä on useita, esim. Treenipäivä, Lepopäivä)
+1. Aterian ajoitus tai nimi (valinnainen, esim. 2 h ennen treeniä)
+Ruoka määrä (P proteiini · HH hiilihydraatit · R rasva · kcal kcal)
+Ruoka määrä (lisätieto, esim. muutkin marjat käy)
+Yhteensä: P … · HH … · R … · … kcal
+## Huomiot
+Yleiset ohjeet riveinä.
+
+Ruokavalio:
+`;
+function dpText(){ const d=S.settings&&S.settings.dietPlan; return d&&typeof d.text==="string"?d.text.trim():""; }
+function dpNum(v){ const n=parseFloat(String(v).replace(",",".")); return isFinite(n)?n:null; }
+function dpMacros(str){ // "P 14 · HH 55 · R 8 · 370 kcal" → {p,c,f,kcal} tai null
+  const g=re=>{ const m=str.match(re); return m?dpNum(m[1]):null; };
+  const o={p:g(/(?:^|[^A-Za-zÅÄÖåäö])P\s*([\d.,]+)/),c:g(/HH\s*([\d.,]+)/),f:g(/(?:^|[^A-Za-zÅÄÖåäöH])R\s*([\d.,]+)/),kcal:g(/([\d.,]+)\s*kcal/i)};
+  return Object.values(o).some(v=>v!=null)?o:null;
+}
+function dpAdd(a,b){ if(!b) return a; const o=a||{p:null,c:null,f:null,kcal:null}; ["p","c","f","kcal"].forEach(k=>{ if(b[k]!=null) o[k]=(o[k]||0)+b[k]; }); return o; }
+function dpSplit(t){ const out=[]; let dep=0, cur=""; for(let i=0;i<t.length;i++){ const ch=t[i]; if(ch==="(") dep++; else if(ch===")") dep=Math.max(0,dep-1);
+    if(ch==="·"&&dep===0){ out.push(cur.trim()); cur=""; } else cur+=ch; } if(cur.trim()) out.push(cur.trim()); return out.filter(Boolean); }
+function dpItem(txt){ const m=txt.match(/^(.*?)\s*\(([^()]*)\)\s*$/); const mm=m&&/(kcal|HH\s*[\d]|(?:^|\s)P\s*[\d])/i.test(m[2])?dpMacros(m[2]):null; return mm?{text:m[1],m:mm}:{text:txt,m:null}; }
+function parseDietPlan(text){
+  const days=[]; let day=null, meal=null;
+  const newDay=name=>{ day={name,meals:[],paras:[],total:null,notes:/^huomio/i.test(name)}; days.push(day); meal=null; };
+  String(text||"").replace(/\r/g,"").split("\n").forEach(raw=>{
+    const line=raw.trim(); if(!line){ meal=null; return; }
+    const h=line.match(/^#{1,3}\s*(.+)$/); if(h){ newDay(h[1].trim()); return; }
+    if(!day) newDay("");
+    if(day.notes){ day.paras.push(line); return; }
+    const tot=line.match(/^yhteens[äa]\s*:?\s*(.*)$/i); if(tot){ day.total=dpMacros(tot[1])||day.total; return; }
+    let mh=line.match(/^(\d{1,2})[.)]\s*(.*)$/)||line.match(/^([A-Za-zÅÄÖåäö][A-Za-zÅÄÖåäö \-]{1,24}):\s*(.*)$/);
+    if(mh){ let rest=mh[2]||"", sub="", mt=null;
+      const pm=rest.match(/^(.*?)\s*\(([^()]*)\)\s*$/); if(pm&&!/[·]/.test(pm[1])&&dpMacros(pm[2])&&!/\d+\s*(g|kpl|ml|dl|l)\b/i.test(pm[1])){ rest=pm[1]; mt=dpMacros(pm[2]); }
+      // nimetyn aterian (Aamupala:) perässä on ruokaa; numeroidun perässä ajoitus, jos se näyttää ajoitukselta (2 h ennen treeniä, heti treenin jälkeen)
+      const timing=/^\d+$/.test(mh[1])&&rest&&!/·/.test(rest)&&!/\d+\s*(g|kpl|ml|dl)\b/i.test(rest)&&/(ennen|jälkeen|klo|heti|aamu|ilta|treeni|\d+\s*h\b)/i.test(rest);
+      meal={title:mh[1],sub:timing?rest:"",items:[],total:mt}; day.meals.push(meal);
+      if(!timing&&rest) dpSplit(rest).forEach(t=>meal.items.push(dpItem(t)));
+      return; }
+    if(meal){ dpSplit(line).forEach(t=>meal.items.push(dpItem(t))); return; }
+    day.paras.push(line);
+  });
+  days.forEach(d=>{ d.meals.forEach(m=>{ if(!m.total) m.items.forEach(i=>{ m.total=dpAdd(m.total,i.m); }); });
+    if(!d.total) d.meals.forEach(m=>{ d.total=dpAdd(d.total,m.total); }); });
+  return days.filter(d=>d.name||d.meals.length||d.paras.length);
+}
+function dpFmt(m){ if(!m) return ""; const f=v=>v==null?null:(Math.round(v*10)/10).toLocaleString("fi");
+  return [m.p!=null?`P ${f(m.p)}`:"",m.c!=null?`HH ${f(m.c)}`:"",m.f!=null?`R ${f(m.f)}`:"",m.kcal!=null?`${Math.round(m.kcal).toLocaleString("fi")} kcal`:""].filter(Boolean).join(" · "); }
+async function dpLock(on){ try{ if(on){ if(!DP.lock&&navigator.wakeLock) DP.lock=await navigator.wakeLock.request("screen"); } else { if(DP.lock) await DP.lock.release(); DP.lock=null; } }catch(_){ DP.lock=null; } }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&DP.open&&!DP.edit){ DP.lock=null; dpLock(true); } });
+function dpOpen(){ DP.open=true; DP.edit=!dpText(); try{ DP.tab=localStorage.getItem("jarkale-diet-tab"); }catch(_){} dpRender(); if(!DP.edit) dpLock(true); }
+function dpClose(){ DP.open=false; DP.edit=false; dpLock(false); document.getElementById("dp-view")?.remove(); renderDiet(); }
+function dpTab(i){ DP.tab=String(i); try{ localStorage.setItem("jarkale-diet-tab",DP.tab); }catch(_){} dpRender(); }
+function dpToggleMeal(k){ DP.openMeals[k]=!DP.openMeals[k]; dpRender(); }
+function dpEdit(on){ DP.edit=on; dpLock(!on); dpRender(); }
+function dpSave(){
+  const t=(document.getElementById("dp-ta")?.value||"").replace(/\s+$/,""), old=S.settings.dietPlan||null;
+  if(old&&old.text===t){ dpEdit(false); return; }
+  S.settings.dietPlan=t?{text:t,updatedAt:new Date().toISOString(),prev:old&&old.text?{text:old.text,updatedAt:old.updatedAt||null}:(old&&old.prev)||null}
+    :(old&&old.text?{text:"",updatedAt:new Date().toISOString(),prev:{text:old.text,updatedAt:old.updatedAt||null}}:null);
+  saveAll(); if(t){ DP.edit=false; dpLock(true); dpRender(); } else dpClose();
+  showSavedToast(t?"Ruokavalio tallennettu":"Ruokavalio poistettu – edellinen versio tallessa");
+}
+async function dpRestore(){
+  const d=S.settings.dietPlan; if(!d||!d.prev) return;
+  if(!await jConfirm(`Palautetaanko edellinen versio${d.prev.updatedAt?` (${fiDate(d.prev.updatedAt.slice(0,10))})`:""}? Nykyinen jää vuorostaan edelliseksi versioksi.`,{ok:"Palauta"})) return;
+  S.settings.dietPlan={text:d.prev.text,updatedAt:new Date().toISOString(),prev:d.text?{text:d.text,updatedAt:d.updatedAt||null}:null};
+  saveAll(); DP.edit=false; dpLock(true); dpRender();
+}
+async function dpCopyPrompt(btn){ try{ await navigator.clipboard.writeText(DP_AI_PROMPT); if(btn){ btn.textContent="✓ Kopioitu"; setTimeout(()=>{ btn.textContent="Kopioi tekoälypyyntö"; },2000); } }catch(_){ jAlert(DP_AI_PROMPT); } }
+function dpRender(){
+  let w=document.getElementById("dp-view");
+  if(!DP.open){ if(w) w.remove(); return; }
+  if(!w){ w=document.createElement("div"); w.id="dp-view"; w.className="dp-view"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-label","Ruokavalio"); document.body.appendChild(w); }
+  const d=S.settings.dietPlan||{};
+  if(DP.edit){
+    w.innerHTML=`<div class="dp-top"><h2>Ruokavalio</h2>${dpText()?`<button onclick="dpEdit(false)">Peruuta</button>`:`<button onclick="dpClose()" aria-label="Sulje">✕</button>`}</div>
+      <div class="dp-ed"><p class="dp-hint">Kirjoita tai liitä oma tai valmentajan ruokavalio. Ruoat voi kirjoittaa vapaasti. Esim. <b>## Treenipäivä</b> tekee välilehden, <b>1.</b> tai <b>Aamupala:</b> aloittaa aterian ja <b>(P 14 · HH 55 · R 8 · 370 kcal)</b> rivin perässä on makrot. Järkäle ei laske kaloreita, vaan näyttää sen, mitä kirjoitat.</p>
+      <textarea id="dp-ta" aria-label="Ruokavalio tekstinä" placeholder="Aamupala: kaurapuuro ja marjoja&#10;Lounas: kanaa tai kalaa, riisiä ja salaattia">${esc(d.text||"")}</textarea>
+      <p class="dp-hint">Taulukon (esim. Sheets) saat tähän muotoon tekoälyllä: kopioi pyyntö, liitä se ja taulukko esim. ChatGPT:hen ja liitä vastaus tähän.</p>
+      <div class="dp-acts"><button class="tr-go" onclick="dpSave()">Tallenna</button><button class="tr-go ghost" onclick="dpCopyPrompt(this)">Kopioi tekoälypyyntö</button></div>
+      ${d.prev&&d.prev.text?`<div class="dp-acts"><button class="tr-go ghost" onclick="dpRestore()">Palauta edellinen versio</button></div>`:""}</div>`;
+    return;
+  }
+  const days=parseDietPlan(d.text); let ti=Math.min(Math.max(0,parseInt(DP.tab)||0),Math.max(0,days.length-1)); const day=days[ti];
+  const meals=day?day.meals.map((m,mi)=>{ const k=ti+":"+mi, has=m.items.some(i=>i.m), open=!!DP.openMeals[k];
+    return `<div class="card dp-meal"><button class="dp-mh"${has?` onclick="dpToggleMeal('${k}')" aria-expanded="${open}"`:` disabled`}><b>${esc(/^\d+$/.test(m.title)?m.title+".":m.title)}</b>${m.sub?`<span>${esc(m.sub)}</span>`:""}${m.total?`<span class="dp-mm">${dpFmt(m.total)}</span>`:""}</button>
+      ${m.items.map(i=>`<div class="dp-it">${esc(i.text)}${open&&i.m?`<small>${dpFmt(i.m)}</small>`:""}</div>`).join("")}</div>`; }).join(""):"";
+  w.innerHTML=`<div class="dp-top"><h2>Ruokavalio</h2><button onclick="dpEdit(true)">Muokkaa</button><button onclick="dpClose()" aria-label="Sulje">✕</button></div>
+    ${days.length>1?`<div class="chips dp-tabs">${days.map((x,i)=>`<button class="chip${i===ti?" on":""}" aria-pressed="${i===ti}" onclick="dpTab(${i})">${esc(x.name||"Ruokavalio")}</button>`).join("")}</div>`:""}
+    ${day&&day.total?`<div class="dp-sum">Päivä yhteensä <b>${dpFmt(day.total)}</b></div>`:""}
+    ${meals}${day&&day.paras.length?`<div class="card">${day.paras.map(t=>`<p class="dp-p">${esc(t)}</p>`).join("")}</div>`:""}
+    ${day&&day.meals.some(m=>m.items.some(i=>i.m))?`<p class="dp-hint">Napauta ateriaa, niin näet ruokakohtaiset makrot.</p>`:""}`;
 }
 function visibleDayFactors(){ return DAY_FACTORS.filter(f=>!(f.id==="unusual_eating"&&trk("diet"))); }
 function toggleDayFactor(id){
