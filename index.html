@@ -1978,7 +1978,9 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 .dp-sum{font-size:14px;color:var(--dim);margin:2px 2px 10px;}
 .dp-sum b{color:var(--text);}
 .dp-meal{margin-bottom:10px;}
-.dp-mh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;background:none;border:none;color:var(--text);font:inherit;text-align:left;padding:0;cursor:pointer;}
+.dp-mh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;color:var(--text);}
+.dp-meal.tap{cursor:pointer;}
+.dp-more{font-size:12.5px;color:var(--dim);padding-top:6px;}
 .dp-mh b{font-size:16px;}
 .dp-mh span{font-size:13px;color:var(--dim);}
 .dp-mh .dp-mm{margin-left:auto;}
@@ -2522,7 +2524,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.226</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.227</span>
       </div>
     </div>
   </div>
@@ -2587,6 +2589,10 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.227", d:"marraskuu 2026", items:[
+    "Ruokavalion lunttilappu, Akun havainnot omalla ruokavaliolla: tekoälyn tekemä markdown (# otsikko, ### Ateria 1 – Aamupala, taulukot, lihavointi, \"Proteiini 69,8 g · …\") teki jokaisesta otsikosta välilehden ja näytti taulukon pystyviivoineen. Nyt ## = päivätyyppi, ### = ateria (\"Ateria 3 – Ennen treeniä\" → 3. + ajoitus), # ohitetaan, taulukon rivit ruokariveiksi sarakeotsikoiden mukaan (proteiini/hiilihydraatit/rasva/kcal), Yhteensä-rivit ja pelkät makrorivit summiksi. Tekoälypyyntö kieltää taulukot ja lihavoinnin.",
+    "Koko ateriakortti avaa ruokakohtaiset makrot (ennen vain otsikkorivi; ruokarivin napautus ei tehnyt mitään). Kortin alareunassa \"Näytä ruokien makrot ▾\" / \"Piilota ruokien makrot ▴\". test-dietplan."
+  ]},
   {v:"2.18.226", d:"marraskuu 2026", items:[
     "Ruokavalion lunttilappu: ateriarivin perässä olevat makrot tulkitaan aterian summaksi vain ajoituksen (\"3. 2 h ennen treeniä (…)\") tai pelkän numeron perässä. Aiemmin rivi \"4. Kotipitsa, 1 pitsa tai mäkkäriä (P 79 …)\" (ei grammoja) muuttui aterian summaksi, ja saman aterian muut rivit jäivät summasta pois. test-dietplan."
   ]},
@@ -9286,28 +9292,58 @@ Yhteensä: P … · HH … · R … · … kcal
 ## Huomiot
 Yleiset ohjeet riveinä.
 
+Älä käytä taulukoita, lihavointia, luettelomerkkejä äläkä muita otsikoita kuin ## päivätyypeille.
+
 Ruokavalio:
 `;
 function dpText(){ const d=S.settings&&S.settings.dietPlan; return d&&typeof d.text==="string"?d.text.trim():""; }
-function dpNum(v){ const n=parseFloat(String(v).replace(",",".")); return isFinite(n)?n:null; }
+function dpNum(v){ const n=parseFloat(String(v).replace(/[ \u00a0]/g,"").replace(",",".")); return isFinite(n)?n:null; }
 function dpMacros(str){ // "P 14 · HH 55 · R 8 · 370 kcal" → {p,c,f,kcal} tai null
   const g=re=>{ const m=str.match(re); return m?dpNum(m[1]):null; };
-  const o={p:g(/(?:^|[^A-Za-zÅÄÖåäö])P\s*([\d.,]+)/),c:g(/HH\s*([\d.,]+)/),f:g(/(?:^|[^A-Za-zÅÄÖåäöH])R\s*([\d.,]+)/),kcal:g(/([\d.,]+)\s*kcal/i)};
+  // v2.18.227: myös kirjoitetut nimet (Proteiini 69,8 g · Hiilihydraatit … · Rasva …), joita tekoäly tuottaa
+  const o={p:g(/(?:^|[^A-Za-zÅÄÖåäö])(?:P|[Pp]roteiinit?)\s*:?\s*([\d.,]+)/),c:g(/(?:HH|[Hh]iilihydraatit?)\s*:?\s*([\d.,]+)/),f:g(/(?:^|[^A-Za-zÅÄÖåäöH])(?:R|[Rr]asvat?)\s*:?\s*([\d.,]+)/),kcal:g(/(\d{1,3}(?:[ \u00a0]\d{3})+(?:,\d+)?|[\d.,]+)\s*kcal/i)};
   return Object.values(o).some(v=>v!=null)?o:null;
 }
 function dpAdd(a,b){ if(!b) return a; const o=a||{p:null,c:null,f:null,kcal:null}; ["p","c","f","kcal"].forEach(k=>{ if(b[k]!=null) o[k]=(o[k]||0)+b[k]; }); return o; }
 function dpSplit(t){ const out=[]; let dep=0, cur=""; for(let i=0;i<t.length;i++){ const ch=t[i]; if(ch==="(") dep++; else if(ch===")") dep=Math.max(0,dep-1);
     if(ch==="·"&&dep===0){ out.push(cur.trim()); cur=""; } else cur+=ch; } if(cur.trim()) out.push(cur.trim()); return out.filter(Boolean); }
 function dpItem(txt){ const m=txt.match(/^(.*?)\s*\(([^()]*)\)\s*$/); const mm=m&&/(kcal|HH\s*[\d]|(?:^|\s)P\s*[\d])/i.test(m[2])?dpMacros(m[2]):null; return mm?{text:m[1],m:mm}:{text:txt,m:null}; }
+// v2.18.227: pelkät makrot ilman ruokaa ("Proteiini 69,8 g · HH 124,7 g", "922 kcal") = summa, ei ruokarivi
+function dpOnlyMacros(t){ return !!dpMacros(t)&&!String(t).replace(/(proteiinit?|hiilihydraatit?|rasvat?|kcal|hh|yhteens[äa]|ateria|päivä|energia|[pr](?![a-zåäö]))/gi,"").replace(/[\d.,·:;|()\/\-–\s%g]/gi,""); }
 function parseDietPlan(text){
-  const days=[]; let day=null, meal=null;
-  const newDay=name=>{ day={name,meals:[],paras:[],total:null,notes:/^huomio/i.test(name)}; days.push(day); meal=null; };
-  String(text||"").replace(/\r/g,"").split("\n").forEach(raw=>{
-    const line=raw.trim(); if(!line){ meal=null; return; }
-    const h=line.match(/^#{1,3}\s*(.+)$/); if(h){ newDay(h[1].trim()); return; }
+  const days=[]; let day=null, meal=null, thead=null;
+  const newDay=name=>{ day={name,meals:[],paras:[],total:null,notes:/^(huomio|yleis|ohje)/i.test(name)}; days.push(day); meal=null; };
+  const lines=String(text||"").replace(/\r/g,"").split("\n");
+  // v2.18.227: tekoälyn markdown. Jos ## on käytössä, # on otsikko (ohitetaan), ## päivätyyppi ja ### ateria. Muuten # ja ## = päivätyyppi.
+  const h2=lines.some(l=>/^\s*##(?!#)\s*\S/.test(l));
+  const isSep=l=>/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(l);
+  const cells=l=>l.replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());
+  lines.forEach((raw,li)=>{
+    let line=raw.trim().replace(/\*\*|__/g,"").replace(/^[-*•]\s+/,"").trim(); if(!line){ meal=null; thead=null; return; }
+    const h=line.match(/^(#{1,6})\s*(.+)$/);
+    if(h){ const lv=h[1].length, t=h[2].trim(); thead=null;
+      if(h2&&lv===1) return;
+      if(lv<=2){ newDay(t); return; }
+      if(!day) newDay("");
+      if(dpOnlyMacros(t)){ if(meal) meal.total=dpMacros(t); else day.total=dpMacros(t); return; }
+      const am=t.match(/^ateria\s*(\d{1,2})\s*[–—:.-]?\s*(.*)$/i);
+      meal={title:am?am[1]:t,sub:am?am[2]:"",items:[],total:null}; day.meals.push(meal); return; }
     if(!day) newDay("");
+    if(line.startsWith("|")){ if(isSep(line)) return;
+      const c=cells(line), nx=(lines[li+1]||"").trim();
+      if(isSep(nx)){ thead=c.map(x=>x.toLowerCase()); return; }
+      const mk={p:null,c:null,f:null,kcal:null}, txt=[];
+      c.forEach((v,i)=>{ const hd=thead?thead[i]||"":"", n=dpNum(v.replace(/\s*(g|kcal)$/i,""));
+        const key=/prot|^p$/.test(hd)?"p":/hiili|^hh$/.test(hd)?"c":/rasv|^r$/.test(hd)?"f":/kcal|energ/.test(hd)?"kcal":null;
+        if(key&&n!=null) mk[key]=n; else if(v) txt.push(v); });
+      const m=Object.values(mk).some(v=>v!=null)?mk:null, t=txt.join(" ");
+      if(/^yhteens/i.test(t)){ const tm=m||dpMacros(t); if(tm){ if(meal) meal.total=tm; else day.total=tm; } return; }
+      if(day.notes||!meal){ day.paras.push(txt.join(" · ")+(m?` (${dpFmt(m)})`:"")); return; }
+      meal.items.push({text:t,m}); return; }
+    thead=null;
     if(day.notes){ day.paras.push(line); return; }
-    const tot=line.match(/^yhteens[äa]\s*:?\s*(.*)$/i); if(tot){ day.total=dpMacros(tot[1])||day.total; return; }
+    const tot=line.match(/^(?:päivä\s+)?yhteens[äa]\s*:?\s*(.*)$/i); if(tot){ day.total=dpMacros(tot[1])||day.total; return; }
+    if(meal&&dpOnlyMacros(line)){ meal.total=dpAdd(meal.total?{...meal.total}:null,dpMacros(line)); return; }
     let mh=line.match(/^(\d{1,2})[.)]\s*(.*)$/)||line.match(/^([A-Za-zÅÄÖåäö][A-Za-zÅÄÖåäö \-]{1,24}):\s*(.*)$/);
     if(mh){ let rest=mh[2]||"", sub="", mt=null;
       // nimetyn aterian (Aamupala:) perässä on ruokaa; numeroidun perässä ajoitus, jos se näyttää ajoitukselta (2 h ennen treeniä, heti treenin jälkeen)
@@ -9365,13 +9401,14 @@ function dpRender(){
   }
   const days=parseDietPlan(d.text); let ti=Math.min(Math.max(0,parseInt(DP.tab)||0),Math.max(0,days.length-1)); const day=days[ti];
   const meals=day?day.meals.map((m,mi)=>{ const k=ti+":"+mi, has=m.items.some(i=>i.m), open=!!DP.openMeals[k];
-    return `<div class="card dp-meal"><button class="dp-mh"${has?` onclick="dpToggleMeal('${k}')" aria-expanded="${open}"`:` disabled`}><b>${esc(/^\d+$/.test(m.title)?m.title+".":m.title)}</b>${m.sub?`<span>${esc(m.sub)}</span>`:""}${m.total?`<span class="dp-mm">${dpFmt(m.total)}</span>`:""}</button>
-      ${m.items.map(i=>`<div class="dp-it">${esc(i.text)}${open&&i.m?`<small>${dpFmt(i.m)}</small>`:""}</div>`).join("")}</div>`; }).join(""):"";
+    // v2.18.227: koko ateriakortti napautettava (ennen vain otsikkorivi, ruokarivin napautus ei tehnyt mitään)
+    return `<div class="card dp-meal${has?" tap":""}"${has?` role="button" tabindex="0" aria-expanded="${open}" onclick="dpToggleMeal('${k}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dpToggleMeal('${k}')}"`:""}><div class="dp-mh"><b>${esc(/^\d+$/.test(m.title)?m.title+".":m.title)}</b>${m.sub?`<span>${esc(m.sub)}</span>`:""}${m.total?`<span class="dp-mm">${dpFmt(m.total)}</span>`:""}</div>
+      ${m.items.map(i=>`<div class="dp-it">${esc(i.text)}${open&&i.m?`<small>${dpFmt(i.m)}</small>`:""}</div>`).join("")}${has?`<div class="dp-more">${open?"Piilota ruokien makrot ▴":"Näytä ruokien makrot ▾"}</div>`:""}</div>`; }).join(""):"";
   w.innerHTML=`<div class="dp-top"><h2>Ruokavalio</h2><button onclick="dpEdit(true)">Muokkaa</button><button onclick="dpClose()" aria-label="Sulje">✕</button></div>
     ${days.length>1?`<div class="chips dp-tabs">${days.map((x,i)=>`<button class="chip${i===ti?" on":""}" aria-pressed="${i===ti}" onclick="dpTab(${i})">${esc(x.name||"Ruokavalio")}</button>`).join("")}</div>`:""}
     ${day&&day.total?`<div class="dp-sum">Päivä yhteensä <b>${dpFmt(day.total)}</b></div>`:""}
     ${meals}${day&&day.paras.length?`<div class="card">${day.paras.map(t=>`<p class="dp-p">${esc(t)}</p>`).join("")}</div>`:""}
-    ${day&&day.meals.some(m=>m.items.some(i=>i.m))?`<p class="dp-hint">Napauta ateriaa, niin näet ruokakohtaiset makrot.</p>`:""}`;
+`;  // v2.18.227: ohje korttien omana \"Näytä ruokien makrot\" -rivinä
 }
 function visibleDayFactors(){ return DAY_FACTORS.filter(f=>!(f.id==="unusual_eating"&&trk("diet"))); }
 function toggleDayFactor(id){

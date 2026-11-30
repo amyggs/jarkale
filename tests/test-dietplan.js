@@ -31,6 +31,13 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   ok(r.notes===2,'Huomiot näytetään tekstinä');
   const pz=await p.evaluate(()=>{ const m=parseDietPlan('## Korkea\n4. Kotipitsa, 1 pitsa tai mäkkäriä (P 79 · HH 84 · R 76 · 1310 kcal)\nJäätelö, 1 prk (P 30 · HH 117 · R 34 · 916 kcal)')[0].meals[0]; return [m.items.length,dpFmt(m.total)]; });
   ok(pz[0]===2&&pz[1]==='P 109 · HH 201 · R 110 · 2\u00a0226 kcal'.replace(/\u00a0/,(1000).toLocaleString('fi')[1]),'ateriarivin ruoka ilman grammoja on rivi, ei aterian summa');
+  const md=await p.evaluate(()=>{ const t=['# Ruokavalio – treenipäivä ja lepopäivä','','## Treenipäivä','### 3 555 kcal','','### Ateria 1 – Aamupala','| Ruoka-aine | Määrä | Proteiini (g) | Hiilihydraatit (g) | Rasva (g) | kcal |','|---|---|---|---|---|---|','| Kaurahiutale | 100 g | 14 | 55 | 8 | 370 |','| **Heraisolaatti** | 50 g | 44 | 1,5 | 0,8 | 190 |','','### Ateria 3 – Ennen treeniä (2 h)','| Ruoka-aine | Määrä |','|---|---|','| Jasmiiniriisi | 130 g |','| Banaani | 125 g |','Proteiini 69,8 g · HH 124,7 g · Rasva 13,9 g','922 kcal','','## Lepopäivä','### Ateria 1 – Aamupala','- Kaurahiutale 90 g (P 12,6 · HH 49,5 · R 7,2 · 333 kcal)','','## Yleiset ruokailuohjeet','- Kaikki määrät raakapainoina'].join('\n');
+    const d=parseDietPlan(t); return {n:d.map(x=>x.name), tot:dpFmt(d[0].total), m:d[0].meals.map(m=>[m.title,m.sub,m.items.map(i=>i.text).join('|'),dpFmt(m.total)]), l:d[1].meals[0].items[0].text, notes:d[2].paras }; });
+  ok(md.n.join(',')==='Treenipäivä,Lepopäivä,Yleiset ruokailuohjeet','markdown: # ohitetaan, ## = päivätyyppi, ### ei tee välilehteä');
+  ok(md.tot.replace(/\s/g,' ')==='3 555 kcal','pelkkä kcal-otsikko on päivän summa');
+  ok(JSON.stringify(md.m[0])===JSON.stringify(['1','Aamupala','Kaurahiutale 100 g|Heraisolaatti 50 g','P 58 · HH 56,5 · R 8,8 · 560 kcal']),'### Ateria 1 – Aamupala + taulukko → ateria, ruokarivit ja makrot sarakkeista');
+  ok(JSON.stringify(md.m[1])===JSON.stringify(['3','Ennen treeniä (2 h)','Jasmiiniriisi 130 g|Banaani 125 g','P 69,8 · HH 124,7 · R 13,9 · 922 kcal']),'taulukko ilman makroja + Proteiini … g -rivi ja kcal-rivi → aterian summa');
+  ok(md.l==='Kaurahiutale 90 g'&&JSON.stringify(md.notes)===JSON.stringify(['Kaikki määrät raakapainoina']),'luettelomerkit ja ohjeosio');
   ok(r.free.length===1&&r.free[0].paras.length===2&&!r.free[0].meals.length,'pelkkä vapaa teksti ilman rakennetta näkyy sellaisenaan');
 
   console.log('\nKäyttö');
@@ -44,8 +51,8 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   ok(await p.locator('.dp-tabs .chip').count()===3,'välilehdet päivätyypeittäin');
   ok(await p.evaluate(()=>window.__wl===1),'näyttö pidetään päällä, kun suunnitelma on auki');
   ok(!(await p.locator('.dp-it small').count()),'ruokakohtaiset makrot piilossa oletuksena');
-  await p.locator('.dp-meal .dp-mh').first().click(); await p.waitForTimeout(100);
-  ok(await p.locator('.dp-meal').first().locator('small').count()===2,'aterian napautus avaa ruokakohtaiset makrot');
+  await p.locator('.dp-meal .dp-it').first().click(); await p.waitForTimeout(100);
+  ok(await p.locator('.dp-meal').first().locator('small').count()===2,'ruokarivin napautus avaa koko aterian ruokakohtaiset makrot');
   await p.getByRole('button',{name:'Lepopäivä'}).click(); await p.waitForTimeout(100);
   ok((await p.textContent('#dp-view')).includes('kanaa tai kalaa'),'välilehden vaihto');
   await p.getByRole('button',{name:'Sulje'}).click(); await p.waitForTimeout(100);
