@@ -1981,6 +1981,10 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 .dp-mh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;color:var(--text);}
 .dp-meal.tap{cursor:pointer;}
 .dp-hint a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+/* v2.18.234: pelkkä ruokavalionäkymä ilman kuittausta = yksi matala rivi */
+#track-diet-wrap.dp-only .dp-link{margin:0;width:100%;justify-content:space-between;gap:10px;}
+#track-diet-wrap.dp-only .dp-l1{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:700;}
+#track-diet-wrap.dp-only .dp-l1 svg{width:18px;height:18px;flex:none;}
 .dp-more-ed{margin-top:14px;}
 .dp-more-ed summary{min-height:44px;display:flex;align-items:center;gap:6px;list-style:none;}
 .dp-more-ed summary::after{content:"▾";color:var(--dim);}
@@ -2278,6 +2282,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <!-- v2.18.224: Ruokavalio (valinnainen): pysyikö päivä suunnitelmassa. Ei kaloreita eikä ruokia. -->
       <div id="track-diet-wrap" style="display:none">
+        <div id="diet-check">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span class="lbl-small" style="margin:0">Ruokavalio suunnitelman mukaan?</span></div>
         <div class="stars" id="stars-diet" style="--accent:var(--blue)">
           <button onclick="setDiet('yes')" aria-pressed="false">Kyllä</button>
@@ -2285,6 +2290,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
           <button onclick="setDiet('no')" aria-pressed="false">Ei</button>
         </div>
         <input id="inp-diet-note" type="text" maxlength="120" placeholder="Mitä tapahtui? (valinnainen)" style="display:none" oninput="S.diet_note=this.value;updateSaveBtn(S.date,new Date(S.date+'T00:00:00').getDay())">
+        </div>
         <button id="dp-link" class="dp-link" onclick="dpOpen()">Näytä ruokavalio</button>
       </div><!-- /track-diet-wrap -->
 
@@ -2530,7 +2536,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.233</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.234</span>
       </div>
     </div>
   </div>
@@ -2595,6 +2601,10 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.234", d:"joulukuu 2026", items:[
+    "Ruokavalio ja päiväkuittaus erillisiksi valinnoiksi (Akun päätös: \"En käytä [kuittausta]. Tuskin Jannekaan. Ehkä poikkeukset on yleisempi ilmoittaa\"). Mitä seuraat → Ravinto: Ruokavalio (oma tai valmentajan) = ruokavalionäkymä, Ruokavalion toteutuminen (Kyllä / Osittain / Ei) = päiväkuittaus, oletus pois. Pelkällä ruokavaliolla Kirjaa-sivulla yksi matala rivi \"Ruokavalio · Näytä →\"; ennen ruokavaliota ei nähnyt ilman kuittausta. Poikkeava ruokailu näkyy poikkeamissa, kun kuittaus on pois.",
+    "Siirtymä (dietCheckMigrate): kuittaus jää päälle vain, jos sitä on käytetty (vähintään yksi vastaus). Vastaukset, CSV ja tekoälyteksti ennallaan; viikkoraportin ja Trendien ruokavaliokortti vain kuittauksen ollessa päällä. test-diet."
+  ]},
   {v:"2.18.233", d:"joulukuu 2026", items:[
     "Pilotti ja app.jarkale.com eivät enää lataa kehittäjän muutoshistoriaa (CHANGELOG ~115 kt, pakattuna ~38 kt): release.sh (scripts/strip-changelog.py) jättää siitä vain uusimman kohdan, josta versionumero luetaan. Pilotin Mitä uutta käyttää PILOT_CHANGELOGia kuten ennenkin. Koko historia repossa ja oma.jarkale.comissa. test-news tarkistaa."
   ]},
@@ -4154,7 +4164,8 @@ function getTrackingGroups(){
       {key:"motivation", lbl:"Yleinen vire (1–5)", icon:"bolt"},
     ]},
     {label:"Ravinto", items:[
-      {key:"diet", lbl:"Ruokavalio (pysyitkö suunnitelmassa)", icon:"cutlery"}, // v2.18.224
+      {key:"diet", lbl:"Ruokavalio (oma tai valmentajan)", icon:"cutlery"}, // v2.18.225: ruokavalionäkymä
+      {key:"dietCheck", lbl:"Ruokavalion toteutuminen (Kyllä / Osittain / Ei)", icon:"cutlery"}, // v2.18.234: päiväkuittaus erikseen
     ]},
     {label:"Treeni", items:[
       {key:"training", lbl:"Treenipäivän merkintä", icon:"dumbbell"},
@@ -4178,7 +4189,7 @@ function initTracking(){
   // Uusi käyttäjä — kaikki kiinni, käyttäjä valitsee itse
   return {weight:false,sleep:false,steps:false,recovery:false,motivation:false,
     training:false,cardio:false,injury:false,bp:false,bloodSugar:false,migraine:false,
-    menstrual:false,medications:false,notes:false,diet:false};
+    menstrual:false,medications:false,notes:false,diet:false,dietCheck:false};
 }
 
 function initTrackingAllOn(){
@@ -4276,10 +4287,15 @@ function renderTrackingSection(){
 
 function applyTrackingVisibility(){
   applyNavVisibility();
-  ['weight','sleep','steps','recovery','motivation','diet'].forEach(k=>{
+  dietCheckMigrate();
+  ['weight','sleep','steps','recovery','motivation'].forEach(k=>{
     const el=document.getElementById("track-"+k+"-wrap");
     if(el) el.style.display=trk(k)?"":"none";
   });
+  // v2.18.234: ruokavalionäkymä (diet) ja päiväkuittaus (dietCheck) ovat erillisiä valintoja; kortti näkyy, jos jompikumpi on päällä
+  { const dw=document.getElementById("track-diet-wrap"), dc=document.getElementById("diet-check"), lk=document.getElementById("dp-link");
+    if(dw){ dw.style.display=trk("diet")||trk("dietCheck")?"":"none"; dw.classList.toggle("dp-only",trk("diet")&&!trk("dietCheck")); }
+    if(dc) dc.style.display=trk("dietCheck")?"":"none"; if(lk) lk.style.display=trk("diet")?"":"none"; }
   // v2.18.164: tabletilla paino, uni ja askeleet samalle riville, kun kaikki kolme ovat käytössä
   const vl=document.getElementById("view-log"); if(vl) vl.classList.toggle("row3",trk("weight")&&trk("sleep")&&trk("steps"));
   // v2.18.24: parista (paino|uni, palautuminen|vire) yksin valittu venyy koko leveyteen eikä jätä tyhjää puolikasta
@@ -5743,10 +5759,10 @@ function buildWeekRecap(weekStart){
   R.dayState={...ds, n:ds.loaded+ds.normal+ds.recovered};
   // Poikkeamat: tagien päivämäärät
   const fc={}; ents.forEach(e=>(e.day_factors||[]).forEach(f=>{fc[f]=(fc[f]||0)+1;}));
-  if(trk("diet")) delete fc.unusual_eating; // näkyy Ruokavalio-rivillä
+  if(trk("dietCheck")) delete fc.unusual_eating; // näkyy Ruokavalio-rivillä
   R.factors=Object.entries(fc).map(([id,n])=>({id,n,l:(DAY_FACTORS.find(f=>f.id===id)||{l:id}).l}));
   // v2.18.224 Ruokavalio
-  if(trk("diet")){ const dc={yes:0,partial:0,no:0}; ents.forEach(e=>{ const d=dietOf(e); if(d) dc[d]++; }); R.diet=dc.yes+dc.partial+dc.no?dc:null; }
+  if(trk("dietCheck")){ const dc={yes:0,partial:0,no:0}; ents.forEach(e=>{ const d=dietOf(e); if(d) dc[d]++; }); R.diet=dc.yes+dc.partial+dc.no?dc:null; }
   // Kivut: kunkin kehonosan viimeisin tila viikon sisällä
   if(trk("injury")){
     const last={};
@@ -6818,7 +6834,7 @@ function trendCardsHTML(start,end,curr,prev,rangeShortLabel,D){
   return h;
 }
 function dietTrendCard(start,end,total){
-  if(!trk("diet")) return "";
+  if(!trk("dietCheck")) return "";
   const ue=Object.values(S.entries).filter(e=>e.date>=start&&e.date<=end), c={yes:0,partial:0,no:0}; ue.forEach(e=>{ const d=dietOf(e); if(d) c[d]++; });
   const n=c.yes+c.partial+c.no; if(!n) return "";
   const m=new Date(end+"T00:00:00"); m.setDate(m.getDate()-(m.getDay()+6)%7); const wk=[];
@@ -8314,6 +8330,9 @@ function renderGenderSection(){
 // v2.18.111: pilotin Mitä uutta = vain käyttäjälle merkittävät muutokset päivittäin ryhmiteltynä (ei versioita, ei korjauslokia).
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
+  {d:"1.12.2026", items:[
+    "Ruokavalion voi nyt pitää käytössä ilman päivittäistä Kyllä / Osittain / Ei -kirjausta: Mitä seuraat → Ravinto → Ruokavalio. Kirjaa-sivulla se on yksi rivi, josta ruokavalio aukeaa. Jos ruokailu poikkesi, merkitse se poikkeamiin (Poikkeava ruokailu). Kirjauksen saa halutessaan päälle kohdasta Ruokavalion toteutuminen."
+  ]},
   {d:"30.11.2026", items:[
     "Ruokavalion voi liittää sellaisenaan, esimerkiksi WhatsApp-viestistä: päivien nimet (Treenipäivä, Lepopäivä) tulevat välilehdiksi ja ateriat korteiksi.",
     "Ruokavalio ilman makroja? Muokkaa-näkymän Kopioi makropyyntö kopioi ruokavaliosi ja pyynnön, jonka liität tekoälylle: se lisää makrot Finelin arvoista.",
@@ -9289,6 +9308,9 @@ function toggleTrainingMod(id){
 // v2.18.224 Ruokavalio: yksi napautus, toinen samaan poistaa. "Ei" merkitsee myös poikkeamatagin "Poikkeava ruokailu",
 // jotta viikkoraportti, tekoälyanalyysi ja CSV toimivat kuten ennen. Kun seuranta on päällä, tagia ei näytetä erikseen poikkeamissa.
 const DIET_OPTS=[{id:"yes",l:"Kyllä",t:"suunnitelman mukaan"},{id:"partial",l:"Osittain",t:"osittain"},{id:"no",l:"Ei",t:"poikkesi"}];
+// v2.18.234: v2.18.224–233 "diet" kattoi sekä ruokavalionäkymän että päiväkuittauksen. Kuittaus jää päälle vain, jos sitä on käytetty.
+function dietCheckMigrate(){ const t=S.settings&&S.settings.tracking; if(!t||t.diet!==true||"dietCheck" in t) return;
+  t.dietCheck=Object.values(S.entries||{}).some(e=>e&&DIET_OPTS.some(o=>o.id===e.diet)); }
 function dietOf(e){ if(!e) return null; if(DIET_OPTS.some(o=>o.id===e.diet)) return e.diet; return (e.day_factors||[]).includes("unusual_eating")?"no":null; }
 function setDiet(v){
   S.diet=S.diet===v?null:v;
@@ -9300,7 +9322,8 @@ function setDiet(v){
 function renderDiet(){
   const c=document.getElementById("stars-diet"); if(!c) return;
   c.querySelectorAll("button").forEach((b,i)=>{ const on=S.diet===DIET_OPTS[i].id; b.className=on?"active":""; b.setAttribute("aria-pressed",on?"true":"false"); });
-  const lk=document.getElementById("dp-link"); if(lk) lk.textContent=dpText()?"Näytä ruokavalio →":"+ Lisää oma ruokavalio";
+  const lk=document.getElementById("dp-link"); if(lk){ const only=trk("diet")&&!trk("dietCheck"), has=!!dpText();
+    lk.innerHTML=only?`<span class="dp-l1">${ico("cutlery")}Ruokavalio</span><span class="dp-l2">${has?"Näytä →":"+ Lisää"}</span>`:(has?"Näytä ruokavalio →":"+ Lisää oma ruokavalio"); }
   const n=document.getElementById("inp-diet-note"); if(n){ const show=S.diet==="partial"||S.diet==="no"; n.style.display=show?"":"none"; if(document.activeElement!==n) n.value=S.diet_note||""; }
 }
 // ═══ v2.18.225 RUOKAVALION LUNTTILAPPU ═══════════════════════════════
@@ -9459,7 +9482,7 @@ function dpRender(){
 
 `;  // v2.18.227: ohje korttien omana \"Näytä ruokien makrot\" -rivinä
 }
-function visibleDayFactors(){ return DAY_FACTORS.filter(f=>!(f.id==="unusual_eating"&&trk("diet"))); }
+function visibleDayFactors(){ return DAY_FACTORS.filter(f=>!(f.id==="unusual_eating"&&trk("dietCheck"))); }
 function toggleDayFactor(id){
   const a=S.day_factors||[];
   S.day_factors=a.includes(id)?a.filter(x=>x!==id):[...a,id];

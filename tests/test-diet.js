@@ -14,7 +14,7 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('http://localhost:8765/index.html');
   const setup=async(diet)=>{ await p.evaluate(diet=>{ localStorage.clear(); localStorage.setItem('seuranta-setup-done','1'); localStorage.setItem('jarkale-news-seen','["x"]'); localStorage.setItem('jarkale-fb-later',String(Date.now()));
-    localStorage.setItem('seuranta-settings',JSON.stringify({theme:'dark',tracking:{weight:true,recovery:true,diet}})); },diet); await p.reload(); await p.waitForFunction(()=>typeof setDiet==='function'); await p.waitForTimeout(300); };
+    localStorage.setItem('seuranta-settings',JSON.stringify({theme:'dark',tracking:{weight:true,recovery:true,diet,dietCheck:diet}})); },diet); await p.reload(); await p.waitForFunction(()=>typeof setDiet==='function'); await p.waitForTimeout(300); };
   const flush=()=>p.evaluate(()=>flushPendingAutoSave());
   const stored=()=>p.evaluate(()=>(JSON.parse(localStorage.getItem('seuranta-entries')||'{}'))[today()]||null);
   const chips=()=>p.evaluate(()=>{ S.showDayFactors=true; renderDayFactors(); return [...document.querySelectorAll('#day-factors .chip')].map(c=>c.textContent.trim()); });
@@ -24,7 +24,8 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   ok(await p.locator('#track-diet-wrap').isHidden(),'Ruokavalio-kortti ei näy, kun seuranta on pois');
   ok((await chips()).includes('Poikkeava ruokailu'),'poikkeamissa on Poikkeava ruokailu kuten ennen');
   ok(await p.evaluate(()=>getTrackingGroups().some(g=>g.items.some(i=>i.key==='diet'))),'Mitä seuraat -listassa on Ruokavalio');
-  ok(await p.evaluate(()=>initTracking().diet===false),'uudelle käyttäjälle oletuksena pois');
+  ok(await p.evaluate(()=>initTracking().diet===false&&initTracking().dietCheck===false),'uudelle käyttäjälle oletuksena pois (ruokavalio ja toteutuminen)');
+  ok(await p.evaluate(()=>getTrackingGroups().some(g=>g.items.some(i=>i.key==='dietCheck'))),'Mitä seuraat -listassa erikseen Ruokavalion toteutuminen');
 
   console.log('\nSeuranta päällä');
   await setup(true);
@@ -71,6 +72,17 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const san=await p.evaluate(()=>{ const d={entries:{'2026-01-02':{date:'2026-01-02',weight:80,diet:'joo',diet_note:5},'2026-01-03':{date:'2026-01-03',diet:'no',diet_note:'x'}}};
     normalizeImportedData(d); return d; });
   ok(san.entries['2026-01-02'].diet===null&&san.entries['2026-01-02'].diet_note===''&&san.entries['2026-01-03'].diet==='no','varmuuskopion tuonti: tuntematon arvo pudotetaan, kelvollinen säilyy');
+  console.log('\nPelkkä ruokavalio (v2.18.234)');
+  const only=async(entries)=>{ await p.evaluate(en=>{ localStorage.setItem('seuranta-entries',JSON.stringify(en)); localStorage.setItem('seuranta-settings',JSON.stringify({theme:'dark',tracking:{weight:true,recovery:true,diet:true}})); },entries); await p.reload(); await p.waitForFunction(()=>typeof setDiet==='function'); await p.waitForTimeout(300); };
+  await only({});
+  ok(await p.evaluate(()=>S.settings.tracking.dietCheck===false),'siirtymä: kuittaus pois, jos sitä ei ole käytetty');
+  ok(await p.locator('#track-diet-wrap').isVisible()&&await p.locator('#dp-link').isVisible()&&await p.locator('#diet-check').isHidden(),'Kirjaa-sivulla vain ruokavalion rivi, ei Kyllä/Osittain/Ei');
+  ok((await p.textContent('#dp-link')).includes('Ruokavalio'),'rivillä lukee Ruokavalio');
+  ok((await chips()).includes('Poikkeava ruokailu'),'Poikkeava ruokailu näkyy poikkeamissa');
+  ok(!(await p.evaluate(()=>trendCardsHTML?0:0))&&!(await p.evaluate(()=>dietTrendCard(today(),today(),1))),'Trendeissä ei kuittauskorttia');
+  const box=await p.locator('#track-diet-wrap').boundingBox(); ok(box&&box.height<=80,'rivi on matala ('+Math.round(box&&box.height)+' px)');
+  await only({'2026-01-05':{date:'2026-01-05',diet:'yes'}});
+  ok(await p.evaluate(()=>S.settings.tracking.dietCheck===true)&&await p.locator('#diet-check').isVisible(),'siirtymä: kuittaus jää päälle, jos sitä on käytetty');
   ok(!errs.length,'ei JS-virheitä'+(errs.length?': '+errs.join(' | '):''));
   console.log(`\n${pass}/${pass+fail} läpi`); await b.close(); process.exit(fail?1:0);
 })();

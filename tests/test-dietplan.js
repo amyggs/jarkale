@@ -46,7 +46,7 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   ok(r.free.length===1&&r.free[0].paras.length===2&&!r.free[0].meals.length,'pelkkä vapaa teksti ilman rakennetta näkyy sellaisenaan');
 
   console.log('\nKäyttö');
-  ok((await p.textContent('#dp-link')).includes('Lisää oma ruokavalio'),'ilman suunnitelmaa: + Lisää oma ruokavalio');
+  ok(/Ruokavalio.*\+ Lisää/.test(await p.textContent('#dp-link')),'ilman suunnitelmaa: Ruokavalio · + Lisää');
   await p.click('#dp-link'); await p.waitForTimeout(150);
   ok(await p.locator('#dp-ta').isVisible(),'ensimmäisellä kerralla avautuu kirjoitusnäkymä');
   await p.locator('.dp-more-ed summary').click(); await p.waitForTimeout(100);
@@ -63,7 +63,7 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   ok((await p.textContent('#dp-view')).includes('kanaa tai kalaa'),'välilehden vaihto');
   await p.getByRole('button',{name:'Sulje'}).click(); await p.waitForTimeout(100);
   ok(await p.evaluate(()=>window.__wl===0&&!document.getElementById('dp-view')),'sulkeminen vapauttaa näytön');
-  ok((await p.textContent('#dp-link')).includes('Näytä ruokavalio'),'Kirjaa-kortissa: Näytä ruokavalio');
+  ok(/Ruokavalio.*Näytä/.test(await p.textContent('#dp-link')),'Kirjaa-sivulla: Ruokavalio · Näytä');
   await p.click('#dp-link'); await p.waitForTimeout(150);
   ok(await p.evaluate(()=>document.querySelector('.dp-tabs .chip.on').textContent==='Lepopäivä'),'viimeksi katsottu välilehti muistetaan');
 
