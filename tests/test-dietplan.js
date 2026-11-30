@@ -24,7 +24,7 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
     rest:d[1].meals.map(m=>[m.title,m.items.map(i=>i.text).join('|')]), notes:d[2].paras.length, free:parseDietPlan('Syön kolme kertaa päivässä.\nEi herkkuja arkena.') }; },PLAN);
   ok(r.n.join(',')==='Treenipäivä,Lepopäivä,Huomiot','## tekee päivätyypit');
   ok(r.tot.replace(/\s/g,' ')==='P 112 · HH 172 · R 20 · 1 350 kcal','Yhteensä-rivi näytetään sellaisenaan');
-  ok(r.m1==='P 35 · HH 45 · R 6,5 · 410 kcal','aterian summa lasketaan rivien makroista, kun omaa summaa ei ole');
+  ok(r.m1==='','aterian summaa ei lasketa, kun yhdeltä riviltä puuttuu makrot (Mustikka)');
   ok(r.m1i.join('|')==='Kaurahiutale 80 g|Proteiinijauhe 30 g|Mustikka 100 g (muutkin marjat käy)','rivit erotellaan ·-merkistä, makrosulkeet eivät pilkkoudu, muu sulkuteksti säilyy');
   ok(r.m3[0]==='2 h ennen treeniä'&&r.m3[1]==='P 40 · HH 80 · R 10 · 570 kcal','ajoitus ja aterian oma summa tunnistetaan');
   ok(JSON.stringify(r.rest)===JSON.stringify([['Aamupala','kaurapuuro ja marjoja'],['Lounas','kanaa tai kalaa, riisiä ja salaattia'],['Iltapala','raejuusto ja hedelmä']]),'vapaa teksti: Aamupala: … on ateria ja sen ruoat');
@@ -38,6 +38,9 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   ok(JSON.stringify(md.m[0])===JSON.stringify(['1','Aamupala','Kaurahiutale 100 g|Heraisolaatti 50 g','P 58 · HH 56,5 · R 8,8 · 560 kcal']),'### Ateria 1 – Aamupala + taulukko → ateria, ruokarivit ja makrot sarakkeista');
   ok(JSON.stringify(md.m[1])===JSON.stringify(['3','Ennen treeniä (2 h)','Jasmiiniriisi 130 g|Banaani 125 g','P 69,8 · HH 124,7 · R 13,9 · 922 kcal']),'taulukko ilman makroja + Proteiini … g -rivi ja kcal-rivi → aterian summa');
   ok(md.l==='Kaurahiutale 90 g'&&JSON.stringify(md.notes)===JSON.stringify(['Kaikki määrät raakapainoina']),'luettelomerkit ja ohjeosio');
+  const inc=await p.evaluate(()=>{ const d=parseDietPlan('## A\n1. Kana 150 g (P 33 · HH 0 · R 3 · 160 kcal)\nRiisi 60 g\n2. Rahka 200 g (P 20 · 120 kcal)\nTai: kreikkalainen jogurtti 150 g (P 15 · 150 kcal)\nKaura 40 g (P 5 · HH 24 · R 3 · 150 kcal)')[0];
+    return [dpFmt(d.meals[0].total),dpFmt(d.meals[1].total),dpFmt(d.total)]; });
+  ok(inc[0]===''&&inc[1].replace(/\s/g,' ')==='P 25 · 270 kcal'&&inc[2]==='','puuttuva luku ei ole nolla (ei summaa), vaihtoehtorivi ei kuulu summaan');
   ok(r.free.length===1&&r.free[0].paras.length===2&&!r.free[0].meals.length,'pelkkä vapaa teksti ilman rakennetta näkyy sellaisenaan');
 
   console.log('\nKäyttö');

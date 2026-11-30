@@ -2525,7 +2525,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.229</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.230</span>
       </div>
     </div>
   </div>
@@ -2590,6 +2590,9 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.230", d:"marraskuu 2026", items:[
+    "Ruokavalion summat vain yksiselitteisistä luvuista (ChatGPT-sparrauksen havainto, tarkistettu koodia vasten): ennen rivi ilman makroja laskettiin nollana, jolloin aterian ja päivän summa näytti liian pientä lukua kuin valmiina. Nyt arvoa (esim. kcal) ei summata, jos se puuttuu yhdeltäkin riviltä. Vaihtoehtorivit (\"tai …\", \"Vaihtoehto: …\") eivät kuulu summaan. Lähteen oma summa näytetään edelleen sellaisenaan. test-dietplan."
+  ]},
   {v:"2.18.229", d:"marraskuu 2026", items:[
     "Ruokavalio: ohje makrojen lähteeseen (Akun päätös). Muokkausnäkymässä \"Ei makroja? Ne löytyvät pakkauksesta tai Finelistä\" + Kopioi makropyyntö: pyyntö ja kirjoitettu ruokavalio kopioituvat yhdellä napautuksella, tekoäly lisää rivikohtaiset makrot Finelin arvoista (merkkituotteet pakkauksesta), rivit ilman määrää jäävät ilman. Järkäle ei itse laske. Lunttilapussa vihje, jos makroja ei ole lainkaan. Erillinen pyyntö, jotta valmentajan luvut ja arviot eivät sekoitu. test-dietplan."
   ]},
@@ -9359,7 +9362,7 @@ function parseDietPlan(text){
     if(day.notes){ day.paras.push(line); return; }
     const tot=line.match(/^(?:päivä\s+)?yhteens[äa]\s*:?\s*(.*)$/i); if(tot){ day.total=dpMacros(tot[1])||day.total; return; }
     if(meal&&dpOnlyMacros(line)){ meal.total=dpAdd(meal.total?{...meal.total}:null,dpMacros(line)); return; }
-    let mh=line.match(/^(\d{1,2})[.)]\s*(.*)$/)||line.match(/^([A-Za-zÅÄÖåäö][A-Za-zÅÄÖåäö \-]{1,24}):\s*(.*)$/);
+    let mh=line.match(/^(\d{1,2})[.)]\s*(.*)$/)||(!/^(tai|vaihtoehtoisesti|vaihtoehto)\b/i.test(line)&&line.match(/^([A-Za-zÅÄÖåäö][A-Za-zÅÄÖåäö \-]{1,24}):\s*(.*)$/));
     if(mh){ let rest=mh[2]||"", sub="", mt=null;
       // nimetyn aterian (Aamupala:) perässä on ruokaa; numeroidun perässä ajoitus, jos se näyttää ajoitukselta (2 h ennen treeniä, heti treenin jälkeen)
       const isTiming=t=>/^\d+$/.test(mh[1])&&!!t&&!/·/.test(t)&&!/\d+\s*(g|kpl|ml|dl)\b/i.test(t)&&/(ennen|jälkeen|klo|heti|aamu|ilta|treeni|\d+\s*h\b)/i.test(t);
@@ -9372,8 +9375,13 @@ function parseDietPlan(text){
     if(meal){ dpSplit(line).forEach(t=>meal.items.push(dpItem(t))); return; }
     day.paras.push(line);
   });
-  days.forEach(d=>{ d.meals.forEach(m=>{ if(!m.total) m.items.forEach(i=>{ m.total=dpAdd(m.total,i.m); }); });
-    if(!d.total) d.meals.forEach(m=>{ d.total=dpAdd(d.total,m.total); }); });
+  // v2.18.230: summa vain yksiselitteisestä. Puuttuva luku ei ole nolla: jos jollain rivillä ei ole arvoa, sitä arvoa ei summata lainkaan.
+  // Vaihtoehtorivit ("tai …", "Vaihtoehto: …") eivät kuulu summaan. Lähteen oma summa näytetään sellaisenaan, laskettua ei käytetä sen korjaamiseen.
+  const sumAll=list=>{ if(!list.length) return null; const o={}; let any=false;
+    ["p","c","f","kcal"].forEach(k=>{ if(list.every(x=>x&&x[k]!=null)){ o[k]=list.reduce((a,x)=>a+x[k],0); any=true; } else o[k]=null; }); return any?o:null; };
+  days.forEach(d=>{ d.meals.forEach(m=>{ if(!m.total){ const it=m.items.filter(i=>!/^(tai|vaihtoehtoisesti|vaihtoehto)\b/i.test(i.text));
+      if(it.some(i=>i.m)) m.total=sumAll(it.map(i=>i.m)); } });
+    if(!d.total){ const ms=d.meals.filter(m=>m.items.length||m.total); if(ms.some(m=>m.total)) d.total=sumAll(ms.map(m=>m.total)); } });
   return days.filter(d=>d.name||d.meals.length||d.paras.length);
 }
 function dpFmt(m){ if(!m) return ""; const f=v=>v==null?null:(Math.round(v*10)/10).toLocaleString("fi");
