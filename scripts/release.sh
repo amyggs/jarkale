@@ -59,11 +59,20 @@ node --check "$TMPJS" && ok "index.html (node --check)"
 node --check sw.js && ok "sw.js"
 
 echo "Pilotti"
-sed "s/Järkäle tracking v$FOOT<\/span>/Pilotti v$FOOT<\/span>/" index.html > "$PILOT/index.html"
+# v2.18.233: kehittäjän CHANGELOGista pilottiin vain uusin kohta (scripts/strip-changelog.py)
+TMPSTRIP=$(mktemp --suffix=.html)
+python3 "$ROOT/scripts/strip-changelog.py" "$ROOT/index.html" "$TMPSTRIP" "$FOOT" || die "CHANGELOGin karsinta epäonnistui"
+sed "s/Järkäle tracking v$FOOT<\/span>/Pilotti v$FOOT<\/span>/" "$TMPSTRIP" > "$PILOT/index.html"
 grep -q "Pilotti v$FOOT</span>" "$PILOT/index.html" || die "pilotin alatunnisteen vaihto epäonnistui"
-NDIFF=$(diff index.html "$PILOT/index.html" | grep -c '^<' || true)
+NDIFF=$(diff "$TMPSTRIP" "$PILOT/index.html" | grep -c '^<' || true); rm -f "$TMPSTRIP"
 [ "$NDIFF" = 1 ] || die "pilotti eroaa päähaarasta $NDIFF rivillä (pitäisi olla 1: alatunniste)"
-ok "index.html = pääversio + alatunniste \"Pilotti v$FOOT\""
+python3 - "$PILOT/index.html" "$TMPJS" <<'EOF'
+import re,sys
+s=open(sys.argv[1],encoding='utf-8').read()
+open(sys.argv[2],'w',encoding='utf-8').write('\n;\n'.join(re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>',s,re.S)))
+EOF
+node --check "$TMPJS" || die "pilotin JS-syntaksi"
+ok "index.html = pääversio (CHANGELOGista vain v$FOOT) + alatunniste \"Pilotti v$FOOT\""
 for f in tietosuoja.html manifest.webmanifest icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do cmp -s "$f" "$PILOT/$f" || { cp "$f" "$PILOT/$f"; ok "$f kopioitu pilottiin"; }; done
 bump_cache "$PILOT"
 

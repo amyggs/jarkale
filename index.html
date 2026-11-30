@@ -2530,7 +2530,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.232</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.233</span>
       </div>
     </div>
   </div>
@@ -2595,6 +2595,9 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.233", d:"joulukuu 2026", items:[
+    "Pilotti ja app.jarkale.com eivät enää lataa kehittäjän muutoshistoriaa (CHANGELOG ~115 kt, pakattuna ~38 kt): release.sh (scripts/strip-changelog.py) jättää siitä vain uusimman kohdan, josta versionumero luetaan. Pilotin Mitä uutta käyttää PILOT_CHANGELOGia kuten ennenkin. Koko historia repossa ja oma.jarkale.comissa. test-news tarkistaa."
+  ]},
   {v:"2.18.232", d:"marraskuu 2026", items:[
     "Ruokavalio helpommaksi (Akun palaute: \"risuaidat\" ja \"Kopioi tekoälypyyntö\" liian vaikeita; Jannella ruokavalio WhatsApp-viestinä). Muokkausnäkymä: \"Liitä ruokavaliosi sellaisenaan, esim. WhatsAppista…\" + Tallenna. Tekoälypyyntö, makropyyntö ja muotoiluvinkit avattavan \"Ruokavalio on taulukossa tai haluat makrot?\" alla, vaiheet auki kirjoitettuina.",
     "Liitetty teksti sellaisenaan: lyhyt rivi ilman lukuja, jota seuraa ateria (\"Treenipäivä\", \"Lepopäivä:\"), tekee välilehden ilman ##-merkkejä; ateria voi alkaa numerolla (\"2h ennen treeniä: …\", \"Klo 12: …\"). test-dietplan."
