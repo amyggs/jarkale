@@ -1980,6 +1980,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 .dp-meal{margin-bottom:10px;}
 .dp-mh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;color:var(--text);}
 .dp-meal.tap{cursor:pointer;}
+.dp-hint a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
 .dp-more{font-size:14px;color:var(--dim);padding-top:8px;}
 .dp-mh b{font-size:16px;}
 .dp-mh span{font-size:14px;color:var(--dim);}
@@ -2524,7 +2525,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.228</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.229</span>
       </div>
     </div>
   </div>
@@ -2589,6 +2590,9 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.229", d:"marraskuu 2026", items:[
+    "Ruokavalio: ohje makrojen lähteeseen (Akun päätös). Muokkausnäkymässä \"Ei makroja? Ne löytyvät pakkauksesta tai Finelistä\" + Kopioi makropyyntö: pyyntö ja kirjoitettu ruokavalio kopioituvat yhdellä napautuksella, tekoäly lisää rivikohtaiset makrot Finelin arvoista (merkkituotteet pakkauksesta), rivit ilman määrää jäävät ilman. Järkäle ei itse laske. Lunttilapussa vihje, jos makroja ei ole lainkaan. Erillinen pyyntö, jotta valmentajan luvut ja arviot eivät sekoitu. test-dietplan."
+  ]},
   {v:"2.18.228", d:"marraskuu 2026", items:[
     "Ruokavalio, Akun pyynnöstä tarkistetut koot: \"Näytä ruokavalio →\" -linkin kosketusalue 27 → 44 px (tekstikoko ennallaan, sama kuin kortin otsikko). Lunttilapussa ruokakohtaiset makrot, aterian ajoitus ja \"Näytä ruokien makrot\" 12,5–13 → 14 px ja päivän summa 15 px, jotta ne erottuvat kädestä pidetystä puhelimesta. Kyllä / Osittain / Ei -napit ovat samaa kokoa (16 px) kuin 1–5-arviot, ei muutosta."
   ]},
@@ -8293,6 +8297,7 @@ function renderGenderSection(){
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"30.11.2026", items:[
+    "Ruokavalio ilman makroja? Muokkaa-näkymän Kopioi makropyyntö kopioi ruokavaliosi ja pyynnön, jonka liität tekoälylle: se lisää makrot Finelin arvoista.",
     "Ruokavalion lunttilappu: tallenna oma tai valmentajan ruokavalio Ruokavalio-kortin kautta ja avaa se yhdellä napautuksella esimerkiksi kokatessa. Eri päivät (esim. treeni- ja lepopäivä) näkyvät välilehtinä, makrot aterioittain, ja näyttö pysyy päällä niin kauan kuin ruokavalio on auki.",
     "Uusi valinnainen seuranta: Ruokavalio. Ota käyttöön kohdasta Mitä seuraat. Kirjaa-näkymässä vastaat yhdellä napautuksella, menikö päivä suunnitelman mukaan (Kyllä / Osittain / Ei), ja Trendeissä näet, montako päivää viikossa pysyit suunnitelmassa painon rinnalla."
   ]},
@@ -9299,6 +9304,13 @@ Yleiset ohjeet riveinä.
 
 Ruokavalio:
 `;
+// v2.18.229: makrojen lisäys tekoälyllä, jos ruokavaliossa ei niitä ole (Finelin arvot, merkkituotteet pakkauksesta). Ruokavalio kopioituu pyynnön mukana.
+const DP_MACRO_PROMPT=`Lisää alla olevan ruokavalion jokaisen ruokarivin perään makrot muodossa (P … · HH … · R … · … kcal). Käytä Finelin (fineli.fi) arvoja ja rivillä annettua määrää raakapainona; merkkituotteille pakkauksen arvoja, jos tiedät ne. Älä muuta ruokia, määriä tai rakennetta. Jos rivillä ei ole määrää tai et tunne ruokaa varmasti, jätä makrot siltä riviltä pois. Kirjoita vain lopputulos samassa muodossa.
+
+Ruokavalio:
+`;
+async function dpCopyMacro(btn){ const ta=document.getElementById("dp-ta"), t=DP_MACRO_PROMPT+((ta&&ta.value.trim())||dpText());
+  try{ await navigator.clipboard.writeText(t); if(btn){ btn.textContent="✓ Kopioitu"; setTimeout(()=>{ btn.textContent="Kopioi makropyyntö"; },2000); } }catch(_){ jAlert(t); } }
 function dpText(){ const d=S.settings&&S.settings.dietPlan; return d&&typeof d.text==="string"?d.text.trim():""; }
 function dpNum(v){ const n=parseFloat(String(v).replace(/[ \u00a0]/g,"").replace(",",".")); return isFinite(n)?n:null; }
 function dpMacros(str){ // "P 14 · HH 55 · R 8 · 370 kcal" → {p,c,f,kcal} tai null
@@ -9399,6 +9411,8 @@ function dpRender(){
       <textarea id="dp-ta" aria-label="Ruokavalio tekstinä" placeholder="Aamupala: kaurapuuro ja marjoja&#10;Lounas: kanaa tai kalaa, riisiä ja salaattia">${esc(d.text||"")}</textarea>
       <p class="dp-hint">Taulukon (esim. Sheets) saat tähän muotoon tekoälyllä: kopioi pyyntö, liitä se ja taulukko esim. ChatGPT:hen ja liitä vastaus tähän.</p>
       <div class="dp-acts"><button class="tr-go" onclick="dpSave()">Tallenna</button><button class="tr-go ghost" onclick="dpCopyPrompt(this)">Kopioi tekoälypyyntö</button></div>
+      <p class="dp-hint"><b>Ei makroja?</b> Ne löytyvät pakkauksesta tai <a href="https://fineli.fi" target="_blank" rel="noopener">Finelistä</a>. Helpoiten: kopioi makropyyntö (ruokavaliosi tulee mukaan), liitä se tekoälylle ja liitä vastaus tähän.</p>
+      <div class="dp-acts"><button class="tr-go ghost" onclick="dpCopyMacro(this)">Kopioi makropyyntö</button></div>
       ${d.prev&&d.prev.text?`<div class="dp-acts"><button class="tr-go ghost" onclick="dpRestore()">Palauta edellinen versio</button></div>`:""}</div>`;
     return;
   }
@@ -9411,6 +9425,7 @@ function dpRender(){
     ${days.length>1?`<div class="chips dp-tabs">${days.map((x,i)=>`<button class="chip${i===ti?" on":""}" aria-pressed="${i===ti}" onclick="dpTab(${i})">${esc(x.name||"Ruokavalio")}</button>`).join("")}</div>`:""}
     ${day&&day.total?`<div class="dp-sum">Päivä yhteensä <b>${dpFmt(day.total)}</b></div>`:""}
     ${meals}${day&&day.paras.length?`<div class="card">${day.paras.map(t=>`<p class="dp-p">${esc(t)}</p>`).join("")}</div>`:""}
+    ${days.some(x=>x.meals.some(m=>m.items.length))&&!days.some(x=>x.total||x.meals.some(m=>m.total))?`<p class="dp-hint">Ei makroja? Muokkaa → Kopioi makropyyntö, niin tekoäly lisää ne.</p>`:""}
 `;  // v2.18.227: ohje korttien omana \"Näytä ruokien makrot\" -rivinä
 }
 function visibleDayFactors(){ return DAY_FACTORS.filter(f=>!(f.id==="unusual_eating"&&trk("diet"))); }

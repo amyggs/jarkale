@@ -61,6 +61,14 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   await p.click('#dp-link'); await p.waitForTimeout(150);
   ok(await p.evaluate(()=>document.querySelector('.dp-tabs .chip.on').textContent==='Lepopäivä'),'viimeksi katsottu välilehti muistetaan');
 
+  await p.getByRole('button',{name:'Muokkaa'}).click(); await p.waitForTimeout(100);
+  await p.fill('#dp-ta','## Lepopäivä\nAamupala: Kaurahiutale 80 g'); await p.getByRole('button',{name:'Kopioi makropyyntö'}).click(); await p.waitForTimeout(100);
+  ok(await p.evaluate(()=>/Finelin/.test(window.__clip)&&/Kaurahiutale 80 g$/.test(window.__clip.trim())),'makropyyntö kopioi pyynnön ja kirjoitetun ruokavalion');
+  ok(await p.locator('a[href="https://fineli.fi"]').count()===1,'ohjeessa linkki Fineliin');
+  await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(150);
+  ok((await p.textContent('#dp-view')).includes('Ei makroja? Muokkaa'),'lunttilappu ilman makroja kertoo, mistä ne saa');
+  await p.getByRole('button',{name:'Muokkaa'}).click(); await p.waitForTimeout(100); await p.fill('#dp-ta',PLAN); await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(150);
+  ok(!(await p.textContent('#dp-view')).includes('Ei makroja?'),'makrojen kanssa vihjettä ei näytetä');
   console.log('\nMuokkaus ja versiot');
   await p.getByRole('button',{name:'Muokkaa'}).click(); await p.waitForTimeout(100);
   await p.fill('#dp-ta',PLAN.replace('Riisi 60 g','Riisi 80 g')); await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(150);
