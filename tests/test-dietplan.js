@@ -1,4 +1,4 @@
-// v2.18.225: Ruokavalion lunttilappu. Oma tai valmentajan ruokavalio tekstinä: ## = päivätyypin välilehti, "1." tai "Aamupala:" = ateria,
+// v2.18.225: Ruokavalionäkymä. Oma tai valmentajan ruokavalio tekstinä: ## = päivätyypin välilehti, "1." tai "Aamupala:" = ateria,
 // (P · HH · R · kcal) = makrot, Yhteensä: = päivän summa, muu teksti sellaisenaan. Aterian ja päivän summa riveistä, jos omaa ei ole.
 // Avautuu Ruokavalio-kortista, välilehti muistetaan, ateria avaa ruokakohtaiset makrot, näyttö pidetään päällä, muokkaus säilyttää edellisen version.
 const { chromium, devices } = require('playwright');
@@ -69,7 +69,7 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   ok(await p.evaluate(()=>/Finelin/.test(window.__clip)&&/Kaurahiutale 80 g$/.test(window.__clip.trim())),'makropyyntö kopioi pyynnön ja kirjoitetun ruokavalion');
   ok(await p.locator('a[href="https://fineli.fi"]').count()===1,'ohjeessa linkki Fineliin');
   await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(150);
-  ok((await p.textContent('#dp-view')).includes('Ei makroja? Muokkaa'),'lunttilappu ilman makroja kertoo, mistä ne saa');
+  ok((await p.textContent('#dp-view')).includes('Ei makroja? Muokkaa'),'ruokavalionäkymä ilman makroja kertoo, mistä ne saa');
   await p.getByRole('button',{name:'Muokkaa'}).click(); await p.waitForTimeout(100); await p.fill('#dp-ta',PLAN); await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(150);
   ok(!(await p.textContent('#dp-view')).includes('Ei makroja?'),'makrojen kanssa vihjettä ei näytetä');
   console.log('\nMuokkaus ja versiot');

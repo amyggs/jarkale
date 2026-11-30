@@ -1968,7 +1968,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 #view-log>#track-diet-wrap{grid-column:1 / -1!important;}
 #stars-diet button{font-size:14px;}
 #inp-diet-note{width:100%;margin-top:8px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font:inherit;font-size:13px;padding:9px 12px;box-sizing:border-box;}
-/* v2.18.225: ruokavalion lunttilappu (koko näytön näkymä) */
+/* v2.18.225: ruokavalionäkymä (koko näytön näkymä) */
 .dp-link{display:flex;align-items:center;min-height:44px;margin:4px 0 -8px;padding:0;background:none;border:none;color:var(--accent,var(--blue));font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left;}
 .dp-view{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 24px);}
 .dp-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
@@ -2525,7 +2525,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.230</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.231</span>
       </div>
     </div>
   </div>
@@ -2590,24 +2590,27 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.231", d:"marraskuu 2026", items:[
+    "Tekstit: \"lunttilappu\" → \"ruokavalionäkymä\" Mitä uutta -teksteissä (Akun toive)."
+  ]},
   {v:"2.18.230", d:"marraskuu 2026", items:[
     "Ruokavalion summat vain yksiselitteisistä luvuista (ChatGPT-sparrauksen havainto, tarkistettu koodia vasten): ennen rivi ilman makroja laskettiin nollana, jolloin aterian ja päivän summa näytti liian pientä lukua kuin valmiina. Nyt arvoa (esim. kcal) ei summata, jos se puuttuu yhdeltäkin riviltä. Vaihtoehtorivit (\"tai …\", \"Vaihtoehto: …\") eivät kuulu summaan. Lähteen oma summa näytetään edelleen sellaisenaan. test-dietplan."
   ]},
   {v:"2.18.229", d:"marraskuu 2026", items:[
-    "Ruokavalio: ohje makrojen lähteeseen (Akun päätös). Muokkausnäkymässä \"Ei makroja? Ne löytyvät pakkauksesta tai Finelistä\" + Kopioi makropyyntö: pyyntö ja kirjoitettu ruokavalio kopioituvat yhdellä napautuksella, tekoäly lisää rivikohtaiset makrot Finelin arvoista (merkkituotteet pakkauksesta), rivit ilman määrää jäävät ilman. Järkäle ei itse laske. Lunttilapussa vihje, jos makroja ei ole lainkaan. Erillinen pyyntö, jotta valmentajan luvut ja arviot eivät sekoitu. test-dietplan."
+    "Ruokavalio: ohje makrojen lähteeseen (Akun päätös). Muokkausnäkymässä \"Ei makroja? Ne löytyvät pakkauksesta tai Finelistä\" + Kopioi makropyyntö: pyyntö ja kirjoitettu ruokavalio kopioituvat yhdellä napautuksella, tekoäly lisää rivikohtaiset makrot Finelin arvoista (merkkituotteet pakkauksesta), rivit ilman määrää jäävät ilman. Järkäle ei itse laske. Ruokavalionäkymässä vihje, jos makroja ei ole lainkaan. Erillinen pyyntö, jotta valmentajan luvut ja arviot eivät sekoitu. test-dietplan."
   ]},
   {v:"2.18.228", d:"marraskuu 2026", items:[
-    "Ruokavalio, Akun pyynnöstä tarkistetut koot: \"Näytä ruokavalio →\" -linkin kosketusalue 27 → 44 px (tekstikoko ennallaan, sama kuin kortin otsikko). Lunttilapussa ruokakohtaiset makrot, aterian ajoitus ja \"Näytä ruokien makrot\" 12,5–13 → 14 px ja päivän summa 15 px, jotta ne erottuvat kädestä pidetystä puhelimesta. Kyllä / Osittain / Ei -napit ovat samaa kokoa (16 px) kuin 1–5-arviot, ei muutosta."
+    "Ruokavalio, Akun pyynnöstä tarkistetut koot: \"Näytä ruokavalio →\" -linkin kosketusalue 27 → 44 px (tekstikoko ennallaan, sama kuin kortin otsikko). Ruokavalionäkymässä ruokakohtaiset makrot, aterian ajoitus ja \"Näytä ruokien makrot\" 12,5–13 → 14 px ja päivän summa 15 px, jotta ne erottuvat kädestä pidetystä puhelimesta. Kyllä / Osittain / Ei -napit ovat samaa kokoa (16 px) kuin 1–5-arviot, ei muutosta."
   ]},
   {v:"2.18.227", d:"marraskuu 2026", items:[
-    "Ruokavalion lunttilappu, Akun havainnot omalla ruokavaliolla: tekoälyn tekemä markdown (# otsikko, ### Ateria 1 – Aamupala, taulukot, lihavointi, \"Proteiini 69,8 g · …\") teki jokaisesta otsikosta välilehden ja näytti taulukon pystyviivoineen. Nyt ## = päivätyyppi, ### = ateria (\"Ateria 3 – Ennen treeniä\" → 3. + ajoitus), # ohitetaan, taulukon rivit ruokariveiksi sarakeotsikoiden mukaan (proteiini/hiilihydraatit/rasva/kcal), Yhteensä-rivit ja pelkät makrorivit summiksi. Tekoälypyyntö kieltää taulukot ja lihavoinnin.",
+    "Ruokavalionäkymä, Akun havainnot omalla ruokavaliolla: tekoälyn tekemä markdown (# otsikko, ### Ateria 1 – Aamupala, taulukot, lihavointi, \"Proteiini 69,8 g · …\") teki jokaisesta otsikosta välilehden ja näytti taulukon pystyviivoineen. Nyt ## = päivätyyppi, ### = ateria (\"Ateria 3 – Ennen treeniä\" → 3. + ajoitus), # ohitetaan, taulukon rivit ruokariveiksi sarakeotsikoiden mukaan (proteiini/hiilihydraatit/rasva/kcal), Yhteensä-rivit ja pelkät makrorivit summiksi. Tekoälypyyntö kieltää taulukot ja lihavoinnin.",
     "Koko ateriakortti avaa ruokakohtaiset makrot (ennen vain otsikkorivi; ruokarivin napautus ei tehnyt mitään). Kortin alareunassa \"Näytä ruokien makrot ▾\" / \"Piilota ruokien makrot ▴\". test-dietplan."
   ]},
   {v:"2.18.226", d:"marraskuu 2026", items:[
-    "Ruokavalion lunttilappu: ateriarivin perässä olevat makrot tulkitaan aterian summaksi vain ajoituksen (\"3. 2 h ennen treeniä (…)\") tai pelkän numeron perässä. Aiemmin rivi \"4. Kotipitsa, 1 pitsa tai mäkkäriä (P 79 …)\" (ei grammoja) muuttui aterian summaksi, ja saman aterian muut rivit jäivät summasta pois. test-dietplan."
+    "Ruokavalionäkymä: ateriarivin perässä olevat makrot tulkitaan aterian summaksi vain ajoituksen (\"3. 2 h ennen treeniä (…)\") tai pelkän numeron perässä. Aiemmin rivi \"4. Kotipitsa, 1 pitsa tai mäkkäriä (P 79 …)\" (ei grammoja) muuttui aterian summaksi, ja saman aterian muut rivit jäivät summasta pois. test-dietplan."
   ]},
   {v:"2.18.225", d:"marraskuu 2026", items:[
-    "Ruokavalion lunttilappu (Akun päätös 30.11. pilotin toiveen pohjalta): Ruokavalio-kortista \"Näytä ruokavalio\" / \"+ Lisää oma ruokavalio\" avaa koko näytön näkymän. Oma tai valmentajan ruokavalio tekstinä (S.settings.dietPlan): ## = päivätyypin välilehti, \"1.\" tai \"Aamupala:\" = ateria, (P · HH · R · kcal) = makrot, Yhteensä: = päivän summa, muu teksti sellaisenaan.",
+    "Ruokavalionäkymä (Akun päätös 30.11. pilotin toiveen pohjalta): Ruokavalio-kortista \"Näytä ruokavalio\" / \"+ Lisää oma ruokavalio\" avaa koko näytön näkymän. Oma tai valmentajan ruokavalio tekstinä (S.settings.dietPlan): ## = päivätyypin välilehti, \"1.\" tai \"Aamupala:\" = ateria, (P · HH · R · kcal) = makrot, Yhteensä: = päivän summa, muu teksti sellaisenaan.",
     "Aterian ja päivän summa näytetään suunnitelmasta; jos sitä ei ole, lasketaan rivien makroista (yhteenlasku, ei ravintolaskentaa). Ruokakohtaiset makrot aukeavat aterian napautuksella. Viimeksi katsottu välilehti muistetaan, näyttö pysyy päällä (Wake Lock) näkymän ollessa auki.",
     "Muokkaus tekstinä, tallennus säilyttää edellisen version (Palauta edellinen versio). Kopioi tekoälypyyntö -nappi taulukon muuntamiseen. Kulkee varmuuskopiossa ja Drivessa asetusten mukana; varmuuskopion virheellinen suunnitelma ohitetaan. test-dietplan."
   ]},
@@ -8301,7 +8304,7 @@ function renderGenderSection(){
 const PILOT_CHANGELOG=[
   {d:"30.11.2026", items:[
     "Ruokavalio ilman makroja? Muokkaa-näkymän Kopioi makropyyntö kopioi ruokavaliosi ja pyynnön, jonka liität tekoälylle: se lisää makrot Finelin arvoista.",
-    "Ruokavalion lunttilappu: tallenna oma tai valmentajan ruokavalio Ruokavalio-kortin kautta ja avaa se yhdellä napautuksella esimerkiksi kokatessa. Eri päivät (esim. treeni- ja lepopäivä) näkyvät välilehtinä, makrot aterioittain, ja näyttö pysyy päällä niin kauan kuin ruokavalio on auki.",
+    "Ruokavalionäkymä: tallenna oma tai valmentajan ruokavalio Ruokavalio-kortin kautta ja avaa se yhdellä napautuksella esimerkiksi kokatessa. Eri päivät (esim. treeni- ja lepopäivä) näkyvät välilehtinä, makrot aterioittain, ja näyttö pysyy päällä niin kauan kuin ruokavalio on auki.",
     "Uusi valinnainen seuranta: Ruokavalio. Ota käyttöön kohdasta Mitä seuraat. Kirjaa-näkymässä vastaat yhdellä napautuksella, menikö päivä suunnitelman mukaan (Kyllä / Osittain / Ei), ja Trendeissä näet, montako päivää viikossa pysyit suunnitelmassa painon rinnalla."
   ]},
   {d:"27.11.2026", items:[
