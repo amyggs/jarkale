@@ -2522,7 +2522,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.225</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.226</span>
       </div>
     </div>
   </div>
@@ -2587,6 +2587,9 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.226", d:"marraskuu 2026", items:[
+    "Ruokavalion lunttilappu: ateriarivin perässä olevat makrot tulkitaan aterian summaksi vain ajoituksen (\"3. 2 h ennen treeniä (…)\") tai pelkän numeron perässä. Aiemmin rivi \"4. Kotipitsa, 1 pitsa tai mäkkäriä (P 79 …)\" (ei grammoja) muuttui aterian summaksi, ja saman aterian muut rivit jäivät summasta pois. test-dietplan."
+  ]},
   {v:"2.18.225", d:"marraskuu 2026", items:[
     "Ruokavalion lunttilappu (Akun päätös 30.11. pilotin toiveen pohjalta): Ruokavalio-kortista \"Näytä ruokavalio\" / \"+ Lisää oma ruokavalio\" avaa koko näytön näkymän. Oma tai valmentajan ruokavalio tekstinä (S.settings.dietPlan): ## = päivätyypin välilehti, \"1.\" tai \"Aamupala:\" = ateria, (P · HH · R · kcal) = makrot, Yhteensä: = päivän summa, muu teksti sellaisenaan.",
     "Aterian ja päivän summa näytetään suunnitelmasta; jos sitä ei ole, lasketaan rivien makroista (yhteenlasku, ei ravintolaskentaa). Ruokakohtaiset makrot aukeavat aterian napautuksella. Viimeksi katsottu välilehti muistetaan, näyttö pysyy päällä (Wake Lock) näkymän ollessa auki.",
@@ -9307,9 +9310,11 @@ function parseDietPlan(text){
     const tot=line.match(/^yhteens[äa]\s*:?\s*(.*)$/i); if(tot){ day.total=dpMacros(tot[1])||day.total; return; }
     let mh=line.match(/^(\d{1,2})[.)]\s*(.*)$/)||line.match(/^([A-Za-zÅÄÖåäö][A-Za-zÅÄÖåäö \-]{1,24}):\s*(.*)$/);
     if(mh){ let rest=mh[2]||"", sub="", mt=null;
-      const pm=rest.match(/^(.*?)\s*\(([^()]*)\)\s*$/); if(pm&&!/[·]/.test(pm[1])&&dpMacros(pm[2])&&!/\d+\s*(g|kpl|ml|dl|l)\b/i.test(pm[1])){ rest=pm[1]; mt=dpMacros(pm[2]); }
       // nimetyn aterian (Aamupala:) perässä on ruokaa; numeroidun perässä ajoitus, jos se näyttää ajoitukselta (2 h ennen treeniä, heti treenin jälkeen)
-      const timing=/^\d+$/.test(mh[1])&&rest&&!/·/.test(rest)&&!/\d+\s*(g|kpl|ml|dl)\b/i.test(rest)&&/(ennen|jälkeen|klo|heti|aamu|ilta|treeni|\d+\s*h\b)/i.test(rest);
+      const isTiming=t=>/^\d+$/.test(mh[1])&&!!t&&!/·/.test(t)&&!/\d+\s*(g|kpl|ml|dl)\b/i.test(t)&&/(ennen|jälkeen|klo|heti|aamu|ilta|treeni|\d+\s*h\b)/i.test(t);
+      // v2.18.226: makrot ateriarivin perässä ovat aterian summa vain ajoituksen tai pelkän numeron perässä ("3. 2 h ennen treeniä (P 40 …)"). Muuten ne kuuluvat riville ("4. Kotipitsa, 1 pitsa (P 79 …)").
+      const pm=rest.match(/^(.*?)\s*\(([^()]*)\)\s*$/); if(pm&&dpMacros(pm[2])&&(!pm[1]||isTiming(pm[1]))){ rest=pm[1]; mt=dpMacros(pm[2]); }
+      const timing=isTiming(rest);
       meal={title:mh[1],sub:timing?rest:"",items:[],total:mt}; day.meals.push(meal);
       if(!timing&&rest) dpSplit(rest).forEach(t=>meal.items.push(dpItem(t)));
       return; }

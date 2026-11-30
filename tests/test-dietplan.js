@@ -29,6 +29,8 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   ok(r.m3[0]==='2 h ennen treeniä'&&r.m3[1]==='P 40 · HH 80 · R 10 · 570 kcal','ajoitus ja aterian oma summa tunnistetaan');
   ok(JSON.stringify(r.rest)===JSON.stringify([['Aamupala','kaurapuuro ja marjoja'],['Lounas','kanaa tai kalaa, riisiä ja salaattia'],['Iltapala','raejuusto ja hedelmä']]),'vapaa teksti: Aamupala: … on ateria ja sen ruoat');
   ok(r.notes===2,'Huomiot näytetään tekstinä');
+  const pz=await p.evaluate(()=>{ const m=parseDietPlan('## Korkea\n4. Kotipitsa, 1 pitsa tai mäkkäriä (P 79 · HH 84 · R 76 · 1310 kcal)\nJäätelö, 1 prk (P 30 · HH 117 · R 34 · 916 kcal)')[0].meals[0]; return [m.items.length,dpFmt(m.total)]; });
+  ok(pz[0]===2&&pz[1]==='P 109 · HH 201 · R 110 · 2\u00a0226 kcal'.replace(/\u00a0/,(1000).toLocaleString('fi')[1]),'ateriarivin ruoka ilman grammoja on rivi, ei aterian summa');
   ok(r.free.length===1&&r.free[0].paras.length===2&&!r.free[0].meals.length,'pelkkä vapaa teksti ilman rakennetta näkyy sellaisenaan');
 
   console.log('\nKäyttö');
