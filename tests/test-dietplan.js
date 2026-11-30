@@ -41,12 +41,15 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   const inc=await p.evaluate(()=>{ const d=parseDietPlan('## A\n1. Kana 150 g (P 33 · HH 0 · R 3 · 160 kcal)\nRiisi 60 g\n2. Rahka 200 g (P 20 · 120 kcal)\nTai: kreikkalainen jogurtti 150 g (P 15 · 150 kcal)\nKaura 40 g (P 5 · HH 24 · R 3 · 150 kcal)')[0];
     return [dpFmt(d.meals[0].total),dpFmt(d.meals[1].total),dpFmt(d.total)]; });
   ok(inc[0]===''&&inc[1].replace(/\s/g,' ')==='P 25 · 270 kcal'&&inc[2]==='','puuttuva luku ei ole nolla (ei summaa), vaihtoehtorivi ei kuulu summaan');
+  const wa=await p.evaluate(()=>{ const d=parseDietPlan('Treenipäivä\nAamupala: 80g kaurapuuroa, marjoja\n2h ennen treeniä: rahka ja banaani\nIltapala: raejuusto 250g\n\nLepopäivä:\nAamupala: 70g kaurapuuroa\nKlo 12: kalaa ja perunaa'); return d.map(x=>x.name+':'+x.meals.map(m=>m.title).join('|')); });
+  ok(JSON.stringify(wa)===JSON.stringify(['Treenipäivä:Aamupala|2h ennen treeniä|Iltapala','Lepopäivä:Aamupala|Klo 12']),'WhatsApp-teksti sellaisenaan: päivien nimet välilehdiksi, ateriat myös numerolla alkaen');
   ok(r.free.length===1&&r.free[0].paras.length===2&&!r.free[0].meals.length,'pelkkä vapaa teksti ilman rakennetta näkyy sellaisenaan');
 
   console.log('\nKäyttö');
   ok((await p.textContent('#dp-link')).includes('Lisää oma ruokavalio'),'ilman suunnitelmaa: + Lisää oma ruokavalio');
   await p.click('#dp-link'); await p.waitForTimeout(150);
   ok(await p.locator('#dp-ta').isVisible(),'ensimmäisellä kerralla avautuu kirjoitusnäkymä');
+  await p.locator('.dp-more-ed summary').click(); await p.waitForTimeout(100);
   await p.getByRole('button',{name:'Kopioi tekoälypyyntö'}).click(); await p.waitForTimeout(100);
   ok(await p.evaluate(()=>/Älä muuta ruokia, määriä tai lukuja/.test(window.__clip||'')),'tekoälypyyntö kopioituu (ei muuta lukuja)');
   await p.fill('#dp-ta',PLAN); await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(200);
@@ -65,11 +68,11 @@ const PLAN=fs.readFileSync(path.join(__dirname,'fixtures','ruokavalio-esimerkki.
   ok(await p.evaluate(()=>document.querySelector('.dp-tabs .chip.on').textContent==='Lepopäivä'),'viimeksi katsottu välilehti muistetaan');
 
   await p.getByRole('button',{name:'Muokkaa'}).click(); await p.waitForTimeout(100);
-  await p.fill('#dp-ta','## Lepopäivä\nAamupala: Kaurahiutale 80 g'); await p.getByRole('button',{name:'Kopioi makropyyntö'}).click(); await p.waitForTimeout(100);
+  await p.fill('#dp-ta','## Lepopäivä\nAamupala: Kaurahiutale 80 g'); await p.locator('.dp-more-ed summary').click(); await p.getByRole('button',{name:'Kopioi makropyyntö'}).click(); await p.waitForTimeout(100);
   ok(await p.evaluate(()=>/Finelin/.test(window.__clip)&&/Kaurahiutale 80 g$/.test(window.__clip.trim())),'makropyyntö kopioi pyynnön ja kirjoitetun ruokavalion');
   ok(await p.locator('a[href="https://fineli.fi"]').count()===1,'ohjeessa linkki Fineliin');
   await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(150);
-  ok((await p.textContent('#dp-view')).includes('Ei makroja? Muokkaa'),'ruokavalionäkymä ilman makroja kertoo, mistä ne saa');
+  ok(!(await p.textContent('#dp-view')).includes('Ei makroja?'),'ilman makroja ei muistutusta (ei painostusta)');
   await p.getByRole('button',{name:'Muokkaa'}).click(); await p.waitForTimeout(100); await p.fill('#dp-ta',PLAN); await p.getByRole('button',{name:'Tallenna',exact:true}).click(); await p.waitForTimeout(150);
   ok(!(await p.textContent('#dp-view')).includes('Ei makroja?'),'makrojen kanssa vihjettä ei näytetä');
   console.log('\nMuokkaus ja versiot');
