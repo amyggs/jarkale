@@ -78,8 +78,8 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const hb=p.locator('.tr-sec:has-text("Tehdyt treenit") + .tr-list');
   ok(await hb.locator('.tr-row').count()===1&&(await hb.innerText()).includes('Viimeksi'),'laatikko oletuksena kiinni, otsikossa viimeisin');
   await hb.locator('.ex-grp-h').click();await p.waitForTimeout(150);
-  ok(await hb.locator('.tr-row').count()>1,'avautuu napautuksella');
-  await hb.locator('.tr-row').nth(1).click();await p.waitForTimeout(200);
+  ok(await p.locator('#view-treeni .hist-m + .tr-list .tr-row').count()>=1,'avautuu napautuksella (v2.18.235: rivit kuukausiotsikoiden alla)');
+  await p.locator('#view-treeni .hist-m + .tr-list .tr-row').first().click();await p.waitForTimeout(200);
   ok(await p.locator('.g-sum').isVisible()&&await p.locator('.ex .set input').count()===0,'tallennettu treeni avautuu vain luettavaksi');
   await p.locator('.g-editpast').click();await p.waitForTimeout(150);
   ok(await p.locator('.ex .set input').count()>0&&await p.locator('.g-editbar').isVisible(),'Muokkaa treeniä avaa muokkauksen');

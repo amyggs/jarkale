@@ -893,6 +893,11 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 .tr-list>.tr-grp:first-child{border-top:none;}
 .tr-sec{font:600 12px Manrope,system-ui,sans-serif;letter-spacing:.02em;color:var(--dim);margin:20px 2px 8px;} /* v2.18.216: tavallisin kirjaimin kuten muut alaotsikot */
 .tr-list{background:var(--surf);border-radius:16px;overflow:hidden;}
+/* v2.18.235: Tehdyt treenit -suodatus */
+.hist-f{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -2px 0;padding:2px;}
+.hist-f::-webkit-scrollbar{display:none;}
+.hist-f .chip{flex-shrink:0;white-space:nowrap;min-height:40px;}
+.hist-m{font:600 12px Manrope,system-ui,sans-serif;color:var(--dim);margin:14px 2px 6px;}
 .tr-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--surf2);width:100%;text-align:left;background:transparent;border-left:none;border-right:none;border-bottom:none;font:inherit;color:inherit;}
 .tr-row:first-child{border-top:none;}
 .tr-row .t{flex:1;min-width:0;}
@@ -2536,7 +2541,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.234</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.235</span>
       </div>
     </div>
   </div>
@@ -2601,6 +2606,9 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.235", d:"joulukuu 2026", items:[
+    "Tehdyt treenit suodatettavaksi (ChatGPT:n määrittelyn kriteeri \"löydän tietyn treenin päivämäärä- ja treenisuodattimilla\", tarkistettu koodia vasten: ennen pelkkä aikajärjestyksessä etenevä lista, 20 kerrallaan). Avatussa laatikossa sirut treenin nimistä (Kaikki + nimet viimeksi tehty ensin, vain jos nimiä ≥ 2, vaakavieritys) ja kuukausiotsikot määrineen (\"Lokakuu 2026 · 5\"). Valinta yhdellä napautuksella, sama siru uudelleen = Kaikki, voimassa vain istunnon ajan (GU.histF), ei asetusta. Lista päivän mukaan (siirretty treeni oikean kuukauden alla). Ei aikavälivalitsinta: kuukausiotsikot riittävät. gHistListHTML, .hist-f, .hist-m. test-histfilter."
+  ]},
   {v:"2.18.234", d:"joulukuu 2026", items:[
     "Ruokavalio ja päiväkuittaus erillisiksi valinnoiksi (Akun päätös: \"En käytä [kuittausta]. Tuskin Jannekaan. Ehkä poikkeukset on yleisempi ilmoittaa\"). Mitä seuraat → Ravinto: Ruokavalio (oma tai valmentajan) = ruokavalionäkymä, Ruokavalion toteutuminen (Kyllä / Osittain / Ei) = päiväkuittaus, oletus pois. Pelkällä ruokavaliolla Kirjaa-sivulla yksi matala rivi \"Ruokavalio · Näytä →\"; ennen ruokavaliota ei nähnyt ilman kuittausta. Poikkeava ruokailu näkyy poikkeamissa, kun kuittaus on pois.",
     "Siirtymä (dietCheckMigrate): kuittaus jää päälle vain, jos sitä on käytetty (vähintään yksi vastaus). Vastaukset, CSV ja tekoälyteksti ennallaan; viikkoraportin ja Trendien ruokavaliokortti vain kuittauksen ollessa päällä. test-diet."
@@ -8331,6 +8339,7 @@ function renderGenderSection(){
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"1.12.2026", items:[
+    "Tehdyt treenit: valitse treeni (esim. Jalat) yläreunan siruista, niin näet vain sen kerrat. Lista on jaettu kuukausiin, joten tietyn kuun treenin löytää selaamatta koko historiaa.",
     "Ruokavalion voi nyt pitää käytössä ilman päivittäistä Kyllä / Osittain / Ei -kirjausta: Mitä seuraat → Ravinto → Ruokavalio. Kirjaa-sivulla se on yksi rivi, josta ruokavalio aukeaa. Jos ruokailu poikkesi, merkitse se poikkeamiin (Poikkeava ruokailu). Kirjauksen saa halutessaan päälle kohdasta Ruokavalion toteutuminen."
   ]},
   {d:"30.11.2026", items:[
@@ -10545,7 +10554,7 @@ const GYM_KEY="jarkale-gym";
 let G={v:1,programs:[],sessions:[],activeId:null,curProgramId:null,exMeta:{},timer:{dur:120,endsAt:null,pausedLeft:null,notified:null}};
 let LOG_STALE=false; // v2.18.5: sali muutti Kirjaa-lomaketta toisessa välilehdessä → piirretään palatessa
 let G_FLASH=new Set(); // v2.18.5: renderöinnissä kerran animoitavat kohteet
-const GU={goalEdit:null,pinEdit:{},editPast:null,exAll:false,mode:"home",progId:null,sessionId:null,exKey:null,menu:null,rename:null,note:{},prevNote:{},expanded:{},finishing:false,updateTpl:false,openEx:null,showArchived:false,newOpen:false,prShown:{},prMsg:{},importText:null,importPreview:null,histN:8,exSearch:""};
+const GU={goalEdit:null,pinEdit:{},editPast:null,exAll:false,mode:"home",progId:null,sessionId:null,exKey:null,menu:null,rename:null,note:{},prevNote:{},expanded:{},finishing:false,updateTpl:false,openEx:null,showArchived:false,newOpen:false,prShown:{},prMsg:{},importText:null,importPreview:null,histN:8,histF:null,exSearch:""};
 function gymOn(){ return !!(S.settings.gym&&S.settings.gym.enabled); }
 function gymCfg(){ return {enabled:false,wakeLock:true,sound:true,soundLevel:"normal",vibrate:true,autoRest:false,kgStep:1.25,effort:"",...(S.settings.gym||{})}; }
 function gymLoad(){
@@ -11945,9 +11954,8 @@ function gymHomeHTML(){
     // v2.18.56: "Tehdyt treenit" avattavana laatikkona (oletuksena kiinni, tila muistetaan)
     const hOpen=histOpen();
     h+=`<div class="tr-sec tr-sec-act"><span>Tehdyt treenit</span><button class="tr-seclink" onclick="gShareMonth()">Jaa kuukausi</button></div><div class="tr-list"><button class="tr-row tr-btn ex-grp-h" aria-expanded="${hOpen}" onclick="histToggle()"><div class="t"><div class="n">${hist.length} ${hist.length===1?"treeni":"treeniä"}</div><div class="s">Viimeksi ${gDay(hist[0].date)} · ${esc(hist[0].dayName)}</div></div><span class="chev">${hOpen?"▾":"▸"}</span></button>`;
-    if(hOpen) h+=hist.slice(0,GU.histN).map(s=>{ const st=sessionStats(s); return `<button class="tr-row tr-btn" onclick="openSession('${s.id}')"><div class="t"><div class="n">${esc(s.dayName)}</div><div class="s">${gDay(s.date)} · ${st.done<st.exN?`${st.done}/${st.exN}`:st.done} liikettä · ${st.sets} sarjaa${s.endedAt-s.startedAt>60000&&s.endedAt-s.startedAt<6*3600000?` · ${durTxt(s.endedAt-s.startedAt)}`:""}</div></div><span class="chev">›</span></button>`; }).join("");
-    if(hOpen&&hist.length>GU.histN) h+=`<button class="tr-row tr-btn" onclick="GU.histN+=20;renderGym()"><div class="t"><div class="n" style="font-weight:600;color:var(--dim)">Näytä lisää (${hist.length-GU.histN})</div></div></button>`;
     h+=`</div>`;
+    if(hOpen) h+=gHistListHTML(hist);
     const keys=exerciseIndex();
     if(keys.length){
       h+=`<div class="tr-sec">Liikkeiden tulokset ja kehitys</div><div class="g-hint" style="margin:-4px 2px 8px;font-size:12px">Napauta liikettä: ennätykset ja kehityskäyrä.</div><input class="g-in" id="g-exsearch" placeholder="Hae liike…" value="${esc(GU.exSearch)}" oninput="GU.exSearch=this.value;document.getElementById('g-exlist').innerHTML=gymExListHTML()" style="margin-bottom:8px">
@@ -11955,6 +11963,26 @@ function gymHomeHTML(){
     }
   }
   return h+`<div style="height:24px"></div>`;
+}
+// v2.18.235: Tehdyt treenit suodatettavaksi (ChatGPT-määrittelyn kriteeri "löydän tietyn treenin päivämäärä- ja treenisuodattimilla").
+// Sirut treenin nimistä (viimeksi tehty ensin, vain jos nimiä on vähintään kaksi) + kuukausiotsikot. Valinta vain istunnon ajan (GU.histF).
+function gHistNames(hist){ const seen=new Set(), out=[]; hist.forEach(s=>{ const n=s.dayName||"Treeni"; if(!seen.has(n)){ seen.add(n); out.push(n); } }); return out; }
+function gHistFilter(n){ GU.histF=GU.histF===n?null:n; GU.histN=8; haptic(10); renderGym(); }
+function gHistListHTML(hist){
+  hist=hist.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.startedAt-a.startedAt); // päivän mukaan, ettei kuukausi toistu (päivä voi olla siirretty)
+  const names=gHistNames(hist); if(GU.histF!=null&&!names.includes(GU.histF)) GU.histF=null;
+  let h="";
+  if(names.length>=2) h+=`<div class="hist-f" role="group" aria-label="Suodata treenin mukaan"><button class="chip${GU.histF==null?" on":""}" aria-pressed="${GU.histF==null}" onclick="gHistFilter(null)">Kaikki</button>${names.map(n=>`<button class="chip${GU.histF===n?" on":""}" aria-pressed="${GU.histF===n}" onclick='gHistFilter(${esc(JSON.stringify(n))})'>${esc(n)}</button>`).join("")}</div>`;
+  const list=GU.histF==null?hist:hist.filter(s=>(s.dayName||"Treeni")===GU.histF);
+  const cnt={}; list.forEach(s=>{ const k=s.date.slice(0,7); cnt[k]=(cnt[k]||0)+1; });
+  let cur=null;
+  list.slice(0,GU.histN).forEach(s=>{ const k=s.date.slice(0,7);
+    if(k!==cur){ if(cur) h+=`</div>`; cur=k; h+=`<div class="hist-m">${MTHS_L[+k.slice(5)-1]} ${k.slice(0,4)} · ${cnt[k]}</div><div class="tr-list">`; }
+    const st=sessionStats(s);
+    h+=`<button class="tr-row tr-btn" onclick="openSession('${s.id}')"><div class="t"><div class="n">${esc(s.dayName)}</div><div class="s">${gDay(s.date)} · ${st.done<st.exN?`${st.done}/${st.exN}`:st.done} liikettä · ${st.sets} sarjaa${s.endedAt-s.startedAt>60000&&s.endedAt-s.startedAt<6*3600000?` · ${durTxt(s.endedAt-s.startedAt)}`:""}</div></div><span class="chev">›</span></button>`; });
+  if(list.length>GU.histN) h+=`<button class="tr-row tr-btn" onclick="GU.histN+=20;renderGym()"><div class="t"><div class="n" style="font-weight:600;color:var(--dim)">Näytä lisää (${list.length-GU.histN})</div></div></button>`;
+  if(cur) h+=`</div>`;
+  return h;
 }
 function exerciseIndex(){
   const m={};
