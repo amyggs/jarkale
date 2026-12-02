@@ -2541,7 +2541,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.236</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.237</span>
       </div>
     </div>
   </div>
@@ -2606,6 +2606,9 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.237", d:"joulukuu 2026", items:[
+    "Esittelysivu (jarkale.com) uudistettu, sovellus ennallaan: pehmeämmät animaatiot (otsikko riveittäin, kortit porrastetusti vierittäessä, ei liikettä jos vähennetty liike on päällä), tasaiset ruudukot, uusi Miksi Järkäle -osio (1 napautus, 0 käyttäjätiliä, 0 painoehdotusta, toimii ilman verkkoa), Omat seurannat -osio otsikolla Se, mitä kello ei mittaa, tietokoneella QR-koodi kotinäyttöohjeiden tilalla. Karsittu päällekkäinen Mitä haluat kirjata -osio ja pitkä versiohistoria (#uutta säilyy uutiskortin linkkiä varten), ensimmäisen treenin kuvat Salitreeni-osioon ja yhteenvedot seurantoihin. Sisältö näkyy myös ilman JavaScriptiä."
+  ]},
   {v:"2.18.236", d:"joulukuu 2026", items:[
     "Ohjelman tuonti: tekoälyn kirjoittama ohjelma (pilotin tapaus 2.12.2026) tuli täysin väärin – liikkeen nimi omalla rivillään (\"1. Jalkaprässi\") ja tavoite seuraavalla (\"2 sarjaa × 10–15 toistoa\") tulkittiin molemmat treenipäivien otsikoiksi, oikeat otsikot (TREENI A/B) jäivät tyhjinä pois ja tuloksena oli 11 \"Sarjaa × 10–15 toistoa\" -päivää. Nyt: tavoiterivi yhdistetään edellisen rivin nimeen (myös muistiinpanomuoto Kyykky / 3x5, myös tyhjät rivit välissä), numerointi pois nimestä; sanallinen tavoite \"N sarjaa × A–B toistoa\", \"N sarjaa A–B toistoa\", \"N sets x A-B reps\" (GOAL_WORDS_RE); Palautus:/Ohje:/Huom:/Tempo: … -rivit liikkeen ohjeeksi; \"Ohjelman nimi:\" ohjelman nimeksi; OHJELMATEKSTI ALKAA/LOPPUU ja avain: arvo -rivit (Harjoituksia:, Kierto:) ohjetekstiksi, ei liikkeiksi; isoilla kirjoitetut otsikot \"TREENI A\" → \"Treeni A\"; päivät ilman yhtään tunnistettua liikettä jätetään valitsematta, jos muissa on. Tavoite ensin -rivi (\"3 x 10 Kyykky\") ei liimaudu otsikkoon. test-aiprogram (18, keksitty esimerkki tests/fixtures/tekoalyohjelma-esimerkki.txt); tuontitestit ennallaan.",
     "Pelkkää salia kirjaavalla (ei päiväseurantoja) ei Kirjaa-välilehteä alapalkissa: Treeni on ensimmäinen, avoinna ollut Kirjaa vaihtuu Treeniin. Ennen Kirjaa oli pelkkä ohjaus Treeniin (pilotin palaute: aloittelija ei ymmärtänyt ensimmäistä sivua). Kirjaa palaa, kun jokin seuranta otetaan käyttöön; Mitat näkyi jo ennestään vain mittausten tai kehityskuvien kanssa. Kirjaukset eivät katoa. applyNavVisibility, test-gymnav."
