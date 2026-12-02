@@ -62,6 +62,8 @@ tests/run.sh test-gym.js
 | `test-diet.js` | Ruokavalio-seuranta: oletuksena pois, Kyllä/Osittain/Ei yhdellä napautuksella ja poisto toisella, Ei ↔ Poikkeava ruokailu, huomiokenttä, Trendit-kortti (vanhat merkinnät, ei värejä), viikkoraportti, CSV v4, varmuuskopion tuonti |
 | `test-dietplan.js` | Ruokavalionäkymä: tekstimuodon tulkinta (päivätyypit, ateriat, makrot, summat, vapaa teksti), avaus Kirjaa-kortista, välilehdet ja muisti, ruokakohtaiset makrot, näytön päällä pito, tekoälypyyntö, versiot ja palautus, varmuuskopion tarkistus |
 | `test-histfilter.js` | Tehdyt treenit -suodatus: sirut treenin nimistä, kuukausiotsikot määrineen, yhdistetty haku, Näytä lisää suodatetusta, valinnan poisto, erikoismerkit, 18 teemaa 360 px |
+| `test-aiprogram.js` | Tekoälyn kirjoittama ohjelmateksti: nimi ja tavoite eri riveillä, sanallinen tavoite, Palautus/Ohje-rivit ohjeeksi, ohjelman nimi, rajausmerkinnät ohjetekstiksi, vanhat muodot ennallaan |
+| `test-gymnav.js` | Pelkkä sali: Kirjaa ja Mitat piilossa alapalkissa, Treeni ensimmäisenä, seuranta tai mittaukset palauttavat, kirjaukset säilyvät |
 
 - `run.sh` käynnistää kaksi paikallista palvelinta: 8765 (nykyinen versio) ja 8766 (vertailuversio).
 - `fixtures/ohjelma-esimerkki.md` on keksitty ohjelma, jonka rakenne vastaa valmentajan tekstiohjelmaa. Oikeaa ohjelmaa ei tallenneta julkiseen repoon.

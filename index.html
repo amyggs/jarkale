@@ -2541,7 +2541,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.235</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.236</span>
       </div>
     </div>
   </div>
@@ -2606,6 +2606,10 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.236", d:"joulukuu 2026", items:[
+    "Ohjelman tuonti: tekoälyn kirjoittama ohjelma (pilotin tapaus 2.12.2026) tuli täysin väärin – liikkeen nimi omalla rivillään (\"1. Jalkaprässi\") ja tavoite seuraavalla (\"2 sarjaa × 10–15 toistoa\") tulkittiin molemmat treenipäivien otsikoiksi, oikeat otsikot (TREENI A/B) jäivät tyhjinä pois ja tuloksena oli 11 \"Sarjaa × 10–15 toistoa\" -päivää. Nyt: tavoiterivi yhdistetään edellisen rivin nimeen (myös muistiinpanomuoto Kyykky / 3x5, myös tyhjät rivit välissä), numerointi pois nimestä; sanallinen tavoite \"N sarjaa × A–B toistoa\", \"N sarjaa A–B toistoa\", \"N sets x A-B reps\" (GOAL_WORDS_RE); Palautus:/Ohje:/Huom:/Tempo: … -rivit liikkeen ohjeeksi; \"Ohjelman nimi:\" ohjelman nimeksi; OHJELMATEKSTI ALKAA/LOPPUU ja avain: arvo -rivit (Harjoituksia:, Kierto:) ohjetekstiksi, ei liikkeiksi; isoilla kirjoitetut otsikot \"TREENI A\" → \"Treeni A\"; päivät ilman yhtään tunnistettua liikettä jätetään valitsematta, jos muissa on. Tavoite ensin -rivi (\"3 x 10 Kyykky\") ei liimaudu otsikkoon. test-aiprogram (18, keksitty esimerkki tests/fixtures/tekoalyohjelma-esimerkki.txt); tuontitestit ennallaan.",
+    "Pelkkää salia kirjaavalla (ei päiväseurantoja) ei Kirjaa-välilehteä alapalkissa: Treeni on ensimmäinen, avoinna ollut Kirjaa vaihtuu Treeniin. Ennen Kirjaa oli pelkkä ohjaus Treeniin (pilotin palaute: aloittelija ei ymmärtänyt ensimmäistä sivua). Kirjaa palaa, kun jokin seuranta otetaan käyttöön; Mitat näkyi jo ennestään vain mittausten tai kehityskuvien kanssa. Kirjaukset eivät katoa. applyNavVisibility, test-gymnav."
+  ]},
   {v:"2.18.235", d:"joulukuu 2026", items:[
     "Tehdyt treenit suodatettavaksi (ChatGPT:n määrittelyn kriteeri \"löydän tietyn treenin päivämäärä- ja treenisuodattimilla\", tarkistettu koodia vasten: ennen pelkkä aikajärjestyksessä etenevä lista, 20 kerrallaan). Avatussa laatikossa sirut treenin nimistä (Kaikki + nimet viimeksi tehty ensin, vain jos nimiä ≥ 2, vaakavieritys) ja kuukausiotsikot määrineen (\"Lokakuu 2026 · 5\"). Valinta yhdellä napautuksella, sama siru uudelleen = Kaikki, voimassa vain istunnon ajan (GU.histF), ei asetusta. Lista päivän mukaan (siirretty treeni oikean kuukauden alla). Ei aikavälivalitsinta: kuukausiotsikot riittävät. gHistListHTML, .hist-f, .hist-m. test-histfilter."
   ]},
@@ -4436,7 +4440,11 @@ function applyNavVisibility(){
   const h=document.getElementById("nav-historia"); if(!h) return;
   const hide=isGymOnly()&&!(S.measurements||[]).length&&!photosOn();
   h.style.display=hide?"none":"";
-  if(hide&&S.tab==="historia") setTab("log");
+  // v2.18.236: pelkkää salia kirjaavalla ei Kirjaa-välilehteä (päiväseuranta ei ole käytössä, sivu oli pelkkä ohjaus Treeniin).
+  // Palaa, kun jokin seuranta otetaan käyttöön Asetuksista. Kirjaukset eivät katoa.
+  const lg=document.getElementById("nav-log"), hideLog=isGymOnly();
+  if(lg) lg.style.display=hideLog?"none":"";
+  if((hide&&S.tab==="historia")||(hideLog&&S.tab==="log")) setTab(hideLog?"treeni":"log");
 }
 function renderBodyOnlyNote(){
   const el=document.getElementById("body-only-note"); if(!el) return;
@@ -8338,6 +8346,10 @@ function renderGenderSection(){
 // v2.18.111: pilotin Mitä uutta = vain käyttäjälle merkittävät muutokset päivittäin ryhmiteltynä (ei versioita, ei korjauslokia).
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
+  {d:"2.12.2026", items:[
+    "Ohjelman tuonti ymmärtää tekoälyn kirjoittamat ohjelmat: kun liikkeen nimi ja sarjat ovat eri riveillä (esim. \"1. Jalkaprässi\" ja alla \"2 sarjaa × 10–15 toistoa\"), ne yhdistyvät yhdeksi liikkeeksi. Palautus- ja ohjerivit tulevat liikkeen ohjeeksi, ja ohjelma saa nimensä tekstistä. Jos tuonti meni aiemmin väärin, liitä sama teksti uudelleen.",
+    "Jos kirjaat vain salitreenejä, alapalkissa on nyt vain Treeni, Trendit ja Asetukset. Kirjaa-välilehti tulee näkyviin, kun otat Asetuksista käyttöön esimerkiksi painon tai unen seurannan."
+  ]},
   {d:"1.12.2026", items:[
     "Tehdyt treenit: valitse treeni (esim. Jalat) yläreunan siruista, niin näet vain sen kerrat. Lista on jaettu kuukausiin, joten tietyn kuun treenin löytää selaamatta koko historiaa.",
     "Ruokavalion voi nyt pitää käytössä ilman päivittäistä Kyllä / Osittain / Ei -kirjausta: Mitä seuraat → Ravinto → Ruokavalio. Kirjaa-sivulla se on yksi rivi, josta ruokavalio aukeaa. Jos ruokailu poikkesi, merkitse se poikkeamiin (Poikkeava ruokailu). Kirjauksen saa halutessaan päälle kohdasta Ruokavalion toteutuminen."
@@ -10649,8 +10661,12 @@ function parseGroup(m){
   if(!isMax){ const p=m[2].split(/[-–]/).map(s=>parseInt(s,10)); a=p[0]; b=p[1]!=null&&p[1]!==p[0]?p[1]:null; if(b!=null&&b<a){ const x=a; a=b; b=x; } }
   return {sets:parseInt(m[1],10),min:a,max:b,isMax};
 }
+// v2.18.236: sanallinen tavoite "2 sarjaa × 10–15 toistoa" / "3 sarjaa 8–12 toistoa" / "3 sets x 10 reps" → "2 x 10–15".
+// Ilman ×-merkkiä vaaditaan toistosana, ettei "3 sarjaa" + jokin luku tulkita väärin.
+const GOAL_WORDS_RE=/(^|[\s:,(])(\d{1,2})\s*(?:sarja[a-zåäö]*|sets?)\s*(?:(?:[x×*]|of)\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?|max(?:imi)?)\s*(?:toisto[a-zåäö]*|reps?|krt|kertaa)?|,?\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s*(?:toisto[a-zåäö]*|reps?|krt|kertaa))(?![a-zåäö])/i;
+const goalWords=t=>t.replace(GOAL_WORDS_RE,(m,a,s,r1,r2)=>`${a}${s} x ${r1||r2}`);
 function parseExLine(text){
-  let t=cleanLine(text); if(!t) return null;
+  let t=goalWords(cleanLine(text)); if(!t) return null;
   // v2.18.187: vihkomerkintä paino × toistot × sarjat ("Kyykky 140x5x3" = 3 × 5 painolla 140) tai sarjat × toistot × paino ("3x5x140").
   // Paino tunnistetaan desimaalista tai koosta (≥ 20). Jos kumpikaan pää ei ole paino, rivi jää ennalleen.
   if(!/\d\s*(?:kg)?\s*[x×*]\s*\d{1,2}(?:\s*[x×*]\s*\d{1,2})?\s*(?:[,;&]|\bja\b)\s*\d{1,3}(?:[.,]\d{1,2})?\s*(?:kg)?\s*[x×*]\s*\d/i.test(t)) // v2.18.200: lista → nousevat sarjat alla
@@ -10844,9 +10860,20 @@ function mdTablesToLines(text){
 function parseProgramText(text){
   const sp=strongShareParse(text); if(sp) return sp;
   if(/^\s*\|.*\|\s*$/m.test(String(text||""))) text=mdTablesToLines(text);
-  const lines=String(text||"").split(/\r?\n/).map(cleanLine);
-  const days=[], skipped=[]; let cur=null, superset=null;
+  let lines=String(text||"").split(/\r?\n/).map(cleanLine);
+  const days=[], skipped=[]; let cur=null, superset=null, progName="";
   const isEx=l=>{ const p=parseExLine(l); return !!(p&&p.parsed); };
+  // v2.18.236 (tekoälyn tekemä ohjelma, Mikan tapaus): liikkeen nimi omalla rivillään ja tavoite seuraavalla
+  // ("1. Jalkaprässi" / "2 sarjaa × 10–15 toistoa") → yhdeksi liikeriviksi. Tavoiterivi = alkaa luvulla, ei ole itse liike,
+  // mutta on liike nimen kanssa. Nimirivi ei ole otsikko (ei kaksoispistettä lopussa, ei avain: arvo -riviä).
+  const KV_RE=/^[^:]{1,30}:\s+\S/;
+  const goalOnly=l=>{ if(!/^\d/.test(l)||isEx(l)) return false; const q=parseExLine("Liike "+l);   // perässä vain tavoitteen tarkenne, ei liikkeen nimeä ("3 x 10 Kyykky")
+    return !!(q&&q.parsed)&&(!q.note||/^(?:@|\(|rir|rpe|tempo|tauko|palautus|lepo|kg|%|\d)/i.test(q.note)); };
+  for(let i=0;i<lines.length;i++){ const l=lines[i]; if(!l||/:$/.test(l)||KV_RE.test(l)||isEx(l)||goalOnly(l)||l.split(" ").length>8||/[.!?]$/.test(l)&&!/^\d{1,2}[.)]\s/.test(l)) continue;
+    let j=i+1; while(j<lines.length&&!lines[j]) j++;
+    if(j<lines.length&&goalOnly(lines[j])){ lines[i]=l.replace(/^\d{1,2}\s*[.)]\s+/,"")+" "+lines[j]; lines.splice(j,1); } }
+  // Huomiorivit liikkeen alla ("Palautus: 60–90 sekuntia", "Ohje: …") → liikkeen ohjeeksi
+  const NOTE_RE=/^(palautus|tauko|ohje|ohjeet|huom|huomio|tekniikka|tempo|vinkki|suoritus|teho|rir|rpe|rest|note|cue|tips?)\s*:\s*(\S.*)$/i;
   const nextLine=i=>lines.slice(i+1).find(x=>x)||"";
   const isSuper=l=>/^(super|vuoro|kolmois|jätti)sarja\b|^(superset|circuit)\b/i.test(l.replace(/:$/,""));
   const isHeader=(l,i)=>{
@@ -10863,9 +10890,17 @@ function parseProgramText(text){
     // vasta, kun sarja on täynnä: supersarja/vuorosarja kaksi liikettä, kolmoissarja kolme (jättisarja: tyhjä rivi kahden jälkeen).
     if(!l){ if(superset&&superset.items.length>=Math.min(superset.cap,superset.cap>3?2:superset.cap)) superset=null; return; }
     if(isSuper(l)){ const lab=l.replace(/:$/,""); superset={label:lab,items:[],cap:/kolmois/i.test(lab)?3:/jätti|circuit/i.test(lab)?99:2}; return; }
+    if(/^(?:ohjelma(?:teksti)?|ohjelman|teksti|treeniohjelma|program(?:me)?)\s+(?:alkaa|loppuu|päättyy|starts?|ends?|begins?)\b/i.test(l)){ skipped.push(l); return; }   // tekoälyn rajausmerkinnät
+    const pn=l.match(/^(?:ohjelman nimi|ohjelma|nimi|program(?:me)? name)\s*:\s*(\S.{0,60})$/i);
+    if(pn&&!progName){ progName=pn[1].trim(); skipped.push(l); return; }
+    const nm=l.match(NOTE_RE), lastEx=cur&&!cur.rest&&cur.exercises[cur.exercises.length-1];
+    if(nm&&lastEx&&!lastEx.unparsed){ const lab=nm[1].toLowerCase(), v=nm[2].trim();
+      const txt=/^(ohje|ohjeet|note|cue|tips?)$/.test(lab)?v:`${lab.charAt(0).toUpperCase()+lab.slice(1)} ${v}`;
+      lastEx.note=[lastEx.note,txt].filter(Boolean).join(" · "); return; }
     if(isHeader(l,i)){
       const name=l.replace(/:$/,"").trim();
-      const bare=name.replace(/^\d{1,2}\s*[.)]?\s+/,"");
+      let bare=name.replace(/^\d{1,2}\s*[.)]?\s+/,"");
+      if(/[A-ZÅÄÖ]{3}/.test(bare)&&!/[a-zåäö]/.test(bare)) bare=bare.split(" ").map(w=>w.length<=2?w:w.charAt(0)+w.slice(1).toLowerCase()).join(" ");   // v2.18.236: "TREENI A" → "Treeni A"
       const rest=/\blepo\b|\brest\b/i.test(bare)&&bare.split(" ").length<=3;
       const typ=tt.find(t=>t.toLowerCase()===bare.toLowerCase())||"";
       cur={id:gid(),raw:name,name:bare.charAt(0).toUpperCase()+bare.slice(1),trainingType:typ,exercises:[],rest,include:!rest&&bare.split(" ").length<=6};
@@ -10874,12 +10909,12 @@ function parseProgramText(text){
     const p=parseExLine(l);
     if(!p||!p.parsed){
       // nimi ilman tavoitetta kelpaa vain treenipäivän sisällä ja lyhyenä; muu on ohjetekstiä
-      if(cur&&!cur.rest&&l.split(" ").length<=5&&!/[.!?]$/.test(l)) cur.exercises.push({...newEx(blankEx(l)),unparsed:true});
+      if(cur&&!cur.rest&&l.split(" ").length<=5&&!/[.!?]$/.test(l)&&!KV_RE.test(l)) cur.exercises.push({...newEx(blankEx(l)),unparsed:true});
       else skipped.push(l);
       return;
     }
     if(!cur||cur.rest){ skipped.push(l); return; }
-    const ex={...newEx(p),unparsed:false};
+    const ex={...newEx({...p,name:p.name.replace(/^\d{1,2}\s*[.)]\s+/,"")||p.name}),unparsed:false};   // "1. Jalkaprässi" → "Jalkaprässi"
     if(superset){ superset.items.push(ex); const lab=superset.label.charAt(0).toUpperCase()+superset.label.slice(1).toLowerCase();
       superset.items.forEach(x=>{ const others=superset.items.filter(y=>y!==x).map(y=>y.name).join(" + "); x.note=[`${lab}${others?": "+others:""}`, (x.note||"").replace(/^(Supersarja|Vuorosarja|Kolmoissarja|Jättisarja|Superset|Circuit)[^·]*(· )?/i,"")].filter(Boolean).join(" · "); }); }
     cur.exercises.push(ex);
@@ -10887,7 +10922,9 @@ function parseProgramText(text){
   });
   days.filter(d=>!d.rest&&!d.exercises.length).forEach(d=>skipped.push(d.raw));
   const out=days.filter(d=>!d.rest&&d.exercises.length);
-  out.skipped=skipped;
+  // v2.18.236: jos jossain päivässä on tunnistettuja liikkeitä, päivät ilman yhtäkään (esim. "JÄRKÄLE-OHJE") jätetään valitsematta
+  if(out.some(d=>d.exercises.some(e=>!e.unparsed))) out.forEach(d=>{ if(!d.exercises.some(e=>!e.unparsed)) d.include=false; });
+  out.skipped=skipped; if(progName) out.name=progName;
   return out;
 }
 // ── v2.18.27 Liikenimien täsmäys: historia seuraa avainta (exKey). Uuden ohjelman nimi voi poiketa kirjoitusasultaan.
@@ -12654,7 +12691,7 @@ async function gImportSave(append){
     const first=String(GU.importText||"").split(/\r?\n/).map(cleanLine).filter(Boolean).slice(0,2).find(x=>sk.includes(x)&&x.split(" ").length<=6);
     // v2.18.85: oletusnimi "Oma ohjelma", tai numeroitu jos sellainen on jo
     const strong=GU.importPreview&&GU.importPreview.source==="strong";
-    let nm=strong?(days.length===1?days[0].name:"Strong-ohjelma"):(first||"Oma ohjelma"); const used=G.programs.map(x=>x.name);
+    let nm=strong?(days.length===1?days[0].name:"Strong-ohjelma"):((GU.importPreview&&GU.importPreview.name)||first||"Oma ohjelma"); const used=G.programs.map(x=>x.name);
     if((strong||!first)&&used.includes(nm)){ let n=2; while(used.includes(`${nm} ${n}`)) n++; nm=`${nm} ${n}`; }
     p=newProgram(nm); p.days=days; p.sourceText=GU.importText; touchProg(p); }
   GU.importPreview=null; GU.importText=null;
