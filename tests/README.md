@@ -18,7 +18,7 @@ tests/run.sh test-gym.js
 | `test-safety.js` | Eheys: ei kaksoismäärittelyjä, perustavoitteet tallentuvat, vioittunut tallenne säilyy, (myöhemmin) nollaus/palautus synkronoinnin kanssa, fontit paikallisesti |
 | `test-news.js` | Pilotin uutiskortti (tarvitsee `../jarkale-pilotti`) |
 | `test-gymonly.js` | Pelkkää treeniä kirjaavan polku: Trendit, Mitat piilossa, ensimmäinen yhteenveto, tuonnin nimi ja Tallenna-nappi, viikkorivin selite |
-| `test-polish.js` | Viimeistelyt: aloituksen oletusvalinnat (paino, uni, palautuminen, vire, kivut, mitat), Aloita-nappi näkyvissä, kivut näkyvät Kirjaa-sivulla ilman lisäseurantoja, käynnissä oleva treeni, jako, Mitä uutta, Tallennettu-ilmoitus |
+| `test-polish.js` | Viimeistelyt: aloituksen oletusvalinnat (paino, uni, palautuminen, vire, kivut, mitat), Aloita-nappi näkyvissä, kivut, terveysseurannat ja huomio näkyvät Kirjaa-sivulla ilman avaamista (ei lisäseurantanappia), käynnissä oleva treeni, jako, Mitä uutta, Tallennettu-ilmoitus |
 | `test-effort.js` | Valinnainen koetun rasittavuuden kirjaus (RIR/RPE): asetus, valinta kuitatun sarjan alla, tallennus RPE:nä, yhteenveto, edellinen kerta, jako |
 | `test-gymsettings.js` | Treeniasetukset Treeni-välilehdellä, pääasetuksissa vain pääkytkin, takaisin-ele, kapea näyttö |
 | `test-settings.js` | Asetusten osioiden järjestys ja otsikot, ei Profiili-osiota (ikä ja maksimisyke Cardio-vyöhykkeissä, pituus ja laskentakaava Mitat-sivulla), Mitat-sivun puuttuvien laskentatietojen kortti |

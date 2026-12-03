@@ -134,8 +134,9 @@ const stored=(p,ds)=>p.evaluate(ds=>(JSON.parse(localStorage.getItem('seuranta-e
   console.log('\nPäivän tekijät');
   await p.evaluate(()=>{ const d=new Date(); d.setDate(d.getDate()-41); const ds=d.toISOString().slice(0,10); flushPendingAutoSave(); S.date=ds; loadDayIntoForm(ds); renderLog(); });
   const D41=dAgo(41);
-  ok(await p.locator('#day-factors .df-open').isVisible(),'"+ Päivässä jotain poikkeavaa" näkyy ilman lisäseurantoja');
-  await p.locator('#day-factors .df-open').click(); await clickText(p,'Sairas'); await flush(p);
+  // v2.18.244: valinnat suoraan näkyvissä, yksi napautus kirjaa poikkeaman
+  ok(await p.locator('#day-factors button',{hasText:'Sairas'}).isVisible(),'poikkeamavalinnat näkyvät suoraan ilman avaamista');
+  await clickText(p,'Sairas'); await flush(p);
   e=await stored(p,D41);
   ok(e&&JSON.stringify(e.day_factors)==='["illness"]','yksi tagi tallentuu (localStorage)');
   ok(e&&e.weight==null&&e.sleep==null&&!e.training_done,'pelkkä tagi riittää päivän säilyttämiseen');
@@ -146,13 +147,9 @@ const stored=(p,ds)=>p.evaluate(ds=>(JSON.parse(localStorage.getItem('seuranta-e
   ok(!!(await stored(p,D41))||!!(await entry(p,D41)),'tyhjien päivien siivous ei poista tagipäivää');
   await p.reload(); await p.waitForTimeout(500);
   ok(JSON.stringify((await entry(p,D41)).day_factors)==='["illness","high_stress"]','tagit säilyvät reloadissa');
-  // v2.18.127: valinnan jälkeen osion saa suljettua; suljettuna tiivis rivi valinnoista
-  await p.evaluate(D=>{ if(S.date!==D){ S.date=D; loadDayIntoForm(D); } S.showDayFactors=false; renderDayFactors(); },D41);
-  ok(await p.evaluate(()=>{ const b=document.querySelector('#day-factors .df-set'); return !!b&&/Sairas/.test(b.textContent)&&!document.querySelector('#day-factors .chips'); }),'valitut poikkeamat tiiviinä rivinä, kun osio on suljettu');
-  await p.locator('#day-factors .df-set').click();
-  ok(await p.locator('#day-factors .df-close').isVisible(),'avattuna sulkemisrasti näkyy myös valintojen kanssa');
-  await p.locator('#day-factors .df-close').click();
-  ok(await p.locator('#day-factors .df-set').isVisible(),'rasti sulkee osion tiiviiksi riviksi');
+  // v2.18.244: valinnat pysyvät näkyvissä myös päivää vaihdettaessa (ei suljettavaa tilaa)
+  await p.evaluate(D=>{ if(S.date!==D){ S.date=D; loadDayIntoForm(D); } renderDayFactors(); },D41);
+  ok(await p.evaluate(()=>{ const on=[...document.querySelectorAll('#day-factors button.active')].map(c=>c.textContent); return on.some(t=>/Sairas/.test(t))&&!document.querySelector('#day-factors .df-open'); }),'valitut poikkeamat korostettuina valinnoissa');
   const streakOk=await p.evaluate(ds=>hasMeaningfulEntry(S.entries[ds]),D41);
   ok(streakOk,'tagipäivä lasketaan kirjatuksi (hasMeaningfulEntry)');
 
@@ -592,9 +589,9 @@ const stored=(p,ds)=>p.evaluate(ds=>(JSON.parse(localStorage.getItem('seuranta-e
   {
     const E={}; for(let i=1;i<=30;i++){const ds=dAgo(i); E[ds]={date:ds,weight:108,sleep:7,recovery:3,motivation:3,injury_items:[{bodyPart:'hauo',painLevel:1,direction:'sama',resolved:false}]};}
     await seed(p,NEW,{entries:E,measurements:[],settings:data.settings});
-    const order=await p.evaluate(()=>{const ids=['week-status','track-weight-wrap','extra-toggle','extra-fields','save-insight','meas-reminder','backup-reminder'];
+    const order=await p.evaluate(()=>{const ids=['week-status','track-weight-wrap','training-section','day-factors','track-injury-wrap','track-notes-wrap','save-insight','meas-reminder','backup-reminder'];
       const all=[...document.querySelectorAll('#view-log *')]; return ids.map(id=>all.indexOf(document.getElementById(id)));});
-    ok(order.every((v,i)=>v>=0&&(i===0||v>order[i-1])),'järjestys: viikkopallot → kirjauskentät → lisäseurannat → huomio → mittaus- ja varmuuskopiomuistutus ('+order.join(',')+')');
+    ok(order.every((v,i)=>v>=0&&(i===0||v>order[i-1])),'järjestys: viikkopallot → kirjauskentät → treeni → poikkeamat → kivut → huomio → päivän havainto → mittaus- ja varmuuskopiomuistutus ('+order.join(',')+')');
     ok(!(await p.locator('#week-status .ws-stat').count()),'viikkokortissa ei paino- ja unilaatikoita');
     const y=await p.evaluate(()=>document.getElementById('inp-weight').getBoundingClientRect().top);
     ok(y<420,'painokenttä näkyy heti avattaessa ('+Math.round(y)+' px)');

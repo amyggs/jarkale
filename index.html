@@ -358,7 +358,6 @@ html,body{font-family:Manrope,-apple-system,"Segoe UI",system-ui,sans-serif;font
 .stars button{height:44px;border:none;border-radius:10px;background:transparent;color:var(--dim);font-size:15px;font-weight:700;}
 .stars button.active{background:var(--seg-on);color:var(--text);box-shadow:none;animation:none;border:none;}
 #track-recovery-wrap{padding-top:14px;}
-#extra-toggle{border:none!important;background:var(--surf)!important;height:44px!important;}
 
 /* Painikkeet ja pillerit */
 .pill-btn{border:none;background:var(--surf);color:var(--dim);font-weight:600;height:36px;}
@@ -434,7 +433,13 @@ html,body{font-family:Manrope,-apple-system,"Segoe UI",system-ui,sans-serif;font
 .ch-legend .dot.acc{background:var(--orange);opacity:.5;}
 .wv-it{font-size:13px;font-weight:700;color:var(--text);}
 .wv-it i{font-style:normal;font-weight:600;color:var(--dim);margin-right:3px;}
-#group-training-hdr,#group-health-hdr{font-size:13px!important;letter-spacing:.01em!important;text-transform:none!important;font-weight:700;}
+/* v2.18.244: monivalinnat (poikkeamat, kipujen pikavalinnat) samalla napilla kuin 1–5-asteikko: kaikki teemat perivät sen tyylin */
+.stars.choice-wrap{flex-wrap:wrap;}
+.stars.choice-wrap button{flex:1 1 auto;min-width:0;padding:0 12px;white-space:nowrap;}
+#view-log .stars.choice-wrap{margin:0 0 8px;}
+[data-palette="tekstitv"] #view-log .log-grp{text-transform:uppercase;color:var(--t-lbl);}
+/* v2.18.244: Kirjaa-sivun ryhmäotsikot (Treeni ja kuormitus, Terveys, Huomio) */
+.log-grp{font-size:13px;font-weight:700;color:var(--text);margin:6px 0 10px;padding-top:14px;border-top:1px solid var(--bord);}
 .move-card{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:900;margin:0;box-shadow:0 10px 40px rgba(0,0,0,.45);max-width:520px;margin-inline:auto;}
 .move-t{font:800 17px/1.3 Manrope,system-ui,sans-serif;color:var(--text);margin-bottom:6px;}
 .move-s{font:500 14px/1.5 Manrope,system-ui,sans-serif;color:var(--dim);margin-bottom:12px;}
@@ -2328,35 +2333,24 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <!-- Päivän tila -->
       <div id="gym-card" style="display:none"></div>
+      <!-- v2.18.244: Kirjaa ilman lisäseurantanappia: treeni, päivä, terveys ja huomio näkyvät, kun ne on valittu Seurannoista -->
+        <!-- Ryhmä: Treeni ja kuormitus (treenipäivän rasitus ja kulku) -->
+        <div id="group-training-hdr" class="log-grp">Treeni ja kuormitus</div>
+        <div id="training-section" style="margin-bottom:14px"></div>
         <div id="readiness-card" style="margin-bottom:12px"></div>
 
-      <!-- Lisäseurannat toggle -->
+      <!-- Päivä: poikkeamat valintoina suoraan näkyvissä (v2.18.244), sitten kivut -->
+      <div id="day-factors" style="display:none;margin-bottom:12px"></div>
       <!-- Jatkuvan kivun tarjous (renderPainCarry): edellisten päivien ratkaisemattomat kivut yhdellä napautuksella -->
       <div id="pain-carry" style="display:none" class="card"></div>
-
-      <!-- Julkaisu 1: päivän poikkeamat (renderDayFactors). Ei vaadi napautusta tavallisena päivänä. -->
-      <div id="day-factors" style="display:none;margin-bottom:12px"></div>
-
       <!-- v2.18.243: kivut näkyvissä (ydintä), ei lisäseurantojen takana -->
       <div id="track-injury-wrap"><div style="margin-bottom:12px">
           <div class="lbl-small" style="margin-bottom:6px">Kivut</div>
           <div id="injury-selector"></div>
         </div></div>
 
-      <button id="extra-toggle" onclick="toggleExtra()" style="width:100%;height:42px;margin-bottom:14px;border-radius:12px;border:1.5px solid var(--bord);background:transparent;color:var(--dim);font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px">
-        <span id="extra-arrow">▾</span>
-        <span id="extra-label">Näytä lisäseurannat</span>
-      </button>
-
-      <!-- Lisäseurannat (piilotettu oletuksena) -->
-      <div id="extra-fields" style="display:none">
-
-        <!-- Ryhmä: Treeni ja kuormitus -->
-        <div id="group-training-hdr" style="color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">Treeni ja kuormitus</div>
-        <div id="training-section" style="margin-bottom:14px"></div>
-
         <!-- Ryhmä: Terveysseurannat -->
-        <div id="group-health-hdr" style="color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin:4px 0 8px">Terveysseurannat</div>
+        <div id="group-health-hdr" class="log-grp">Terveys</div>
         <div id="blood-sugar-section"></div>
 
         <!-- BP -->
@@ -2391,12 +2385,10 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
         <div id="med-cards"></div>
 
         <!-- Ryhmä: Huomio -->
-        <div id="track-notes-wrap"><div style="color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin:8px 0 8px">Huomio</div>
+        <div id="track-notes-wrap"><div class="log-grp">Huomio</div>
         <div style="margin-bottom:12px">
           <textarea id="inp-notes" placeholder="Vapaaehtoinen huomio…" rows="2" oninput="S.notes=this.value;updateSaveBtn(S.date,new Date(S.date+'T00:00:00').getDay())" style="width:100%;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font-size:13px;padding:11px 13px;resize:none;outline:none"></textarea>
         </div></div><!-- /track-notes-wrap -->
-
-      </div>
 
       <!-- v2.12.1: huomio ja ylläpitomuistutukset vasta kaiken kirjaamisen (myös lisäseurantojen) jälkeen -->
       <div id="logged-badge" class="badge" style="display:none">● Kirjattu</div>
@@ -2566,7 +2558,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.243</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.244</span>
       </div>
     </div>
   </div>
@@ -2631,6 +2623,12 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.244", d:"joulukuu 2026", items:[
+    "Kirjaa-sivu selkeämmäksi: Näytä lisäseurannat -nappi poistettu. Seurannoista valitut kohdat näkyvät aina omien otsikoidensa alla järjestyksessä mittaukset ja tuntemukset → Treeni ja kuormitus → Päivässä poikkeavaa ja kivut → Terveys → Huomio. Ryhmät erottaa ohut viiva. Seurannat-asetus päättää, mitä sivulla on; toista piilotuskerrosta ei enää ole.",
+    "Päivän poikkeamat ovat valintoina suoraan näkyvissä (ennen bannerimaisen kortin takana): poikkeaman kirjaus 1 napautus (ennen 2). Valinnoissa lyhyet nimet (DAY_FACTORS.s: Stressi, Ruokailu, Fyysinen kuormitus); täysi nimi muualla ja aria-labelissa.",
+    "Yhtenäiset valintanapit: poikkeamat ja kipujen pikavalinnat käyttävät samaa nappia kuin 1–5-asteikko ja ruokavalio (.stars.choice-wrap), joten jokainen teema näyttää ne samalla tavalla. Kirjaa-sivulla on nyt kaksi kirjaustapaa: −/+ numeroille ja napit valinnoille.",
+    "Testit: test-r1 (poikkeamat ilman avaamista, Kirjaa-näkymän järjestys), test-diet, test-polish (terveysseuranta ja huomio näkyvät ilman avaamista)."
+  ]},
   {v:"2.18.243", d:"joulukuu 2026", items:[
     "Kivut näkyvät Kirjaa-sivulla suoraan päivän poikkeamien alla, eivät enää Näytä lisäseurannat -napin takana. Lisäseurannat-nappi näkyy vain, jos sen takana on muuta (verenpaine, leposyke, HRV ym.).",
     "Uuden käyttäjän oletusvalinnat (kehon seuranta tai molemmat): paino, uni, palautuminen, vire, kivut sekä kehon mitat. Kivut ja mitat ovat Järkäleen oma arvo, jota kello ei mittaa.",
@@ -4377,10 +4375,6 @@ function applyTrackingVisibility(){
     if(ea) ea.style.gridColumn=solo&&trk(a)?"1 / -1":"";
     if(eb) eb.style.gridColumn=solo&&trk(b)?"1 / -1":"";
   });
-  const extraKeys=['training','cardio','bp','bloodSugar','migraine','menstrual','medications','notes'];
-  const hasExtra=extraKeys.some(k=>trk(k));
-  const tog=document.getElementById("extra-toggle");
-  if(tog) tog.style.display=hasExtra?"flex":"none";
   const injuryWrap=document.getElementById("track-injury-wrap");
   if(injuryWrap) injuryWrap.style.display=trk("injury")?"":"none";
   const bpWrap=document.getElementById("track-bp-wrap");
@@ -4421,7 +4415,6 @@ function renderSetupScreen(){
   ['weight','sleep','steps','recovery','motivation','diet'].forEach(k=>{
     const w=document.getElementById("track-"+k+"-wrap"); if(w) w.style.display="none";
   });
-  const tog=document.getElementById("extra-toggle"); if(tog) tog.style.display="none";
   const rd=document.getElementById("readiness-card"); if(rd) rd.style.display="none";
   const sb=document.getElementById("save-btn"); if(sb) sb.style.display="none";
   // Uudella käyttäjällä kaikki oletuksena kiinni
@@ -4574,7 +4567,7 @@ let S = {
   tab: "log",
   histSub: "entries",
   date: today(),
-  showExtra: false,
+  showExtra: true,
   trendToggles: {},
   showDatePicker: false,
   rangeId: "d28", // oletus: liukuvat 28 pv (kalenteriviikko oli useimmiten vajaa)
@@ -5425,21 +5418,18 @@ function renderLog() {
   renderStars("motivation",S.motivation,"var(--blue)");
   renderDiet();
 
-  document.getElementById("extra-arrow").textContent=S.showExtra?"▴":"▾";
-  document.getElementById("extra-label").textContent=S.showExtra?"Piilota lisäseurannat":"Näytä lisäseurannat";
-  document.getElementById("extra-fields").style.display=S.showExtra?"block":"none";
-  if(S.showExtra){
-    document.getElementById("inp-notes").value=S.notes||"";
-    if(trk("training")||trk("cardio")) renderTrainingSection();
-    else {const ts=document.getElementById("training-section");if(ts)ts.innerHTML="";}
-    renderBloodSugarSection();
-    renderMenstrualSection();
-    renderMigraineSection();
-    const bpSysEl=document.getElementById("inp-bp-sys");
-    const bpDiaEl=document.getElementById("inp-bp-dia");
-    if(bpSysEl) bpSysEl.value=S.bp_sys??'';
-    if(bpDiaEl) bpDiaEl.value=S.bp_dia??'';
-  }
+  // v2.18.244: ei lisäseurantanappia: valitut seurannat näkyvät aina (Seurannat-asetus päättää)
+  S.showExtra=true;
+  document.getElementById("inp-notes").value=S.notes||"";
+  if(trk("training")||trk("cardio")) renderTrainingSection();
+  else {const ts=document.getElementById("training-section");if(ts)ts.innerHTML="";}
+  renderBloodSugarSection();
+  renderMenstrualSection();
+  renderMigraineSection();
+  const bpSysEl=document.getElementById("inp-bp-sys");
+  const bpDiaEl=document.getElementById("inp-bp-dia");
+  if(bpSysEl) bpSysEl.value=S.bp_sys??'';
+  if(bpDiaEl) bpDiaEl.value=S.bp_dia??'';
 
   if(trk("injury")) renderInjurySelector(); // v2.18.243: aina näkyvissä
   renderLogGymCard();
@@ -6074,7 +6064,7 @@ function loadDayIntoForm(ds) {
           S.cardio_hr_max=dr.cardio_hr_max??null;
           S.training_notes=dr.training_notes||"";
           loadR1Fields(dr);
-          S.showExtra=dr.showExtra||false;
+          S.showExtra=true;
           return;
         }
       }
@@ -6101,7 +6091,7 @@ function loadDayIntoForm(ds) {
   S.cardio_hr_max=e.cardio_hr_max??null;
   S.training_notes=e.training_notes||"";
   loadR1Fields(e);
-  S.showExtra=!!(e.bp_sys||e.notes||e.injury_notes||(e.injury_items&&e.injury_items.length>0)||e.menstrual_start||e.menstrual_pain||e.migraine||e.blood_sugar!=null||e.training_done||e.cardio_done);
+  S.showExtra=true; // v2.18.244
 }
 
 
@@ -8354,6 +8344,7 @@ function setGender(val){
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"3.12.2026", items:[
+    "Kirjaa-sivu on selkeämpi. Kaikki seurattavaksi valitsemasi näkyy suoraan omien otsikoidensa alla, eikä mitään tarvitse avata Näytä lisäseurannat -napista. Päivän poikkeamat (sairaus, stressi, alkoholi…) valitaan yhdellä napautuksella suoraan sivulta, ja kaikki valinnat näyttävät samalta kuin 1–5-asteikko.",
     "Kivut-kohta näkyy nyt Kirjaa-sivulla suoraan, eikä sitä tarvitse enää etsiä Näytä lisäseurannat -napin takaa.",
     "Pituus ja laskentakaava ovat nyt Mitat-sivun alareunassa, missä niitä käytetään. Ikä ja maksimisyke löytyvät Asetuksista kohdasta Treenit, cardio ja kaudet → Cardio-vyöhykkeet. Erillistä Profiili-osiota ei enää ole, ja aiemmin annetut tiedot säilyvät.",
     "Treenissä täytettävä sarja erottuu nyt selvästi: rivi on muita korkeampi, luvut ovat isoimmat ja kuittausnappi korostettu. Kun kuittaat sarjan, seuraava rivi kasvaa ja siirtyy vuoroon. Voit myös napauttaa mitä tahansa tekemätöntä riviä, niin siitä tulee täytettävä.",
@@ -8876,7 +8867,7 @@ function pickDate(val){
   renderLog();
 }
 
-function toggleExtra(){S.showExtra=!S.showExtra;renderLog();}
+function toggleExtra(){S.showExtra=true;renderLog();} // v2.18.244: lisäseurantanappi poistettu; säilyy vanhojen kutsujen vuoksi
 
 const FIELD_LIMITS={weight:[30,300],sleep:[0,24],steps:[0,80000],blood_sugar:[1,35]};
 function normalizeFieldValue(field,value){
@@ -9272,12 +9263,13 @@ const TRAINING_MODIFICATIONS=[
   {id:"stopped_early",         l:"Lopetin kesken"},
 ];
 const DAY_FACTORS=[
-  {id:"illness",               l:"Sairas"},
-  {id:"high_stress",           l:"Poikkeava stressi"},
-  {id:"alcohol",               l:"Alkoholi"},
-  {id:"travel",                l:"Matkustus"},
-  {id:"unusual_eating",        l:"Poikkeava ruokailu"},
-  {id:"unusual_physical_load", l:"Poikkeava fyysinen kuormitus"},
+  // s = lyhyt nimi Kirjaa-sivun valinnoissa (otsikko "Päivässä poikkeavaa" kertoo asiayhteyden); l muualla (trendit, vienti)
+  {id:"illness",               l:"Sairas",                       s:"Sairas"},
+  {id:"high_stress",           l:"Poikkeava stressi",            s:"Stressi"},
+  {id:"alcohol",               l:"Alkoholi",                     s:"Alkoholi"},
+  {id:"travel",                l:"Matkustus",                    s:"Matkustus"},
+  {id:"unusual_eating",        l:"Poikkeava ruokailu",           s:"Ruokailu"},
+  {id:"unusual_physical_load", l:"Poikkeava fyysinen kuormitus", s:"Fyysinen kuormitus"},
 ];
 const DAY_STATE_MODEL_VERSION=1; // nosta, jos calculateBodyState()-logiikka muuttuu
 const LIST_DELIM="|";            // CSV-listakenttien erotin, sama kaikkialla
@@ -9532,18 +9524,9 @@ function renderDayFactors(){
   if(localStorage.getItem("seuranta-setup-done")!=="1"){el.style.display="none";return;}
   el.style.display="block";
   const vis=visibleDayFactors(), sel=(S.day_factors||[]).filter(id=>vis.some(f=>f.id===id));
-  // v2.18.127: valinnan jälkeenkin osion saa suljettua; suljettuna näkyy tiivis rivi valinnoista
-  if(!S.showDayFactors&&sel.length){
-    const names=vis.filter(f=>sel.includes(f.id)).map(f=>f.l).join(", ");
-    el.innerHTML=`<button onclick="S.showDayFactors=true;renderDayFactors()" class="df-open df-set" aria-label="Muokkaa päivän poikkeamia">${ico("alert",20,"df-ico")}<span class="df-txt"><b>${esc(names)}</b><small>Päivässä poikkeavaa</small></span><span class="df-plus">›</span></button>`;
-    return;
-  }
-  if(!S.showDayFactors){
-    el.innerHTML=`<button onclick="S.showDayFactors=true;renderDayFactors()" class="df-open">${ico("alert",20,"df-ico")}<span class="df-txt"><b>Päivässä jotain poikkeavaa?</b><small>Sairaus, stressi, alkoholi, matka…</small></span><span class="df-plus">+</span></button>`;
-    return;
-  }
-  el.innerHTML=`<div class="df-head"><span class="lbl-small" style="margin:0">Päivässä jotain poikkeavaa</span><button onclick="S.showDayFactors=false;renderDayFactors()" class="df-close" aria-label="Sulje">×</button></div>
-    <div class="chips">${vis.map(f=>`<button class="chip${sel.includes(f.id)?" on":""}" aria-pressed="${sel.includes(f.id)}" onclick="toggleDayFactor('${f.id}')">${f.l}</button>`).join("")}</div>`;
+  // v2.18.244: valinnat aina näkyvissä (ennen napautuksen takana): yksi napautus kirjaa poikkeaman
+  el.innerHTML=`<div class="log-grp">Päivässä poikkeavaa</div>
+    <div class="stars choice-wrap">${vis.map(f=>`<button class="${sel.includes(f.id)?"active":""}" aria-pressed="${sel.includes(f.id)}" aria-label="${f.l}" onclick="toggleDayFactor('${f.id}')">${f.s||f.l}</button>`).join("")}</div>`;
 }
 
 // ═══ JATKUVAN KIVUN TARJOUS (v2.10) ═══════════════════════════════
@@ -9610,7 +9593,7 @@ function renderPainCarry(){
         <button class="chip grow" onclick="carryPain('${p.bodyPart}','huonompi')">Huonompi</button>
         <button class="chip grow" onclick="carryPain('${p.bodyPart}','ohi')">Ohi</button>
       </div></div>`;
-  }).join("")+`<div style="font-size:12px;color:var(--dim);margin-top:8px">Valinta kirjaa tämän päivän havainnon. Taso säilyy edellisestä, tarkenna tarvittaessa lisäseurannoissa.</div>`;
+  }).join("")+`<div style="font-size:12px;color:var(--dim);margin-top:8px">Valinta kirjaa tämän päivän havainnon. Taso säilyy edellisestä, tarkenna tarvittaessa alla Kivut-kohdassa.</div>`;
 }
 
 function shouldShowDayStateCard(){
@@ -9959,8 +9942,8 @@ function renderInjurySelector(){
   const addHTML=!addOpen?`<button class="inj-addbtn" onclick="S.injuryAddOpen=true;renderInjurySelector()">+ Lisää kipupaikka</button>`
   :`<div style="margin-bottom:8px">
     ${items.length?`<button class="inj-addbtn open" onclick="S.injuryAddOpen=false;renderInjurySelector()">× Sulje lisäys</button>`:""}
-    ${quick.length?`<div class="chips" style="margin-bottom:8px">
-      ${quick.map(p=>`<button class="chip" onclick="addInjuryItem('${p.id}')">+ ${p.l}</button>`).join("")}
+    ${quick.length?`<div class="stars choice-wrap inj-quick">
+      ${quick.map(p=>`<button onclick="addInjuryItem('${p.id}')">+ ${p.l}</button>`).join("")}
     </div>`:""}
     <select class="inj-select" onchange="if(this.value){addInjuryItem(this.value);}">
       <option value="">+ Lisää kipupaikka…</option>

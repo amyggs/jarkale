@@ -17,7 +17,7 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
     localStorage.setItem('seuranta-settings',JSON.stringify({theme:'dark',tracking:{weight:true,recovery:true,diet,dietCheck:diet}})); },diet); await p.reload(); await p.waitForFunction(()=>typeof setDiet==='function'); await p.waitForTimeout(300); };
   const flush=()=>p.evaluate(()=>flushPendingAutoSave());
   const stored=()=>p.evaluate(()=>(JSON.parse(localStorage.getItem('seuranta-entries')||'{}'))[today()]||null);
-  const chips=()=>p.evaluate(()=>{ S.showDayFactors=true; renderDayFactors(); return [...document.querySelectorAll('#day-factors .chip')].map(c=>c.textContent.trim()); });
+  const chips=()=>p.evaluate(()=>{ renderDayFactors(); return [...document.querySelectorAll('#day-factors button')].map(c=>c.getAttribute('aria-label')); });
 
   console.log('\nSeuranta pois (oletus)');
   await setup(false);
@@ -31,7 +31,6 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   await setup(true);
   ok(await p.locator('#track-diet-wrap').isVisible(),'Ruokavalio-kortti näkyy');
   ok(!(await chips()).includes('Poikkeava ruokailu'),'Poikkeava ruokailu ei näy erikseen poikkeamissa');
-  await p.evaluate(()=>{ S.showDayFactors=false; renderDayFactors(); });
   ok(await p.locator('#inp-diet-note').isHidden(),'huomiokenttä piilossa ennen valintaa');
   await p.getByRole('button',{name:'Ei',exact:true}).click();   // 1 napautus
   ok(await p.evaluate(()=>S.diet==='no'&&S.day_factors.includes('unusual_eating')),'Ei: tallentuu ja merkitsee poikkeaman (yksi napautus)');
@@ -39,7 +38,7 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   await p.fill('#inp-diet-note','synttärit'); await p.waitForTimeout(1300); await flush();
   let e=await stored();
   ok(e&&e.diet==='no'&&e.diet_note==='synttärit'&&e.day_factors.includes('unusual_eating'),'kirjaukseen tallentuu vastaus, huomio ja poikkeama');
-  ok((await p.locator('#day-factors').textContent()).includes('Päivässä jotain poikkeavaa?'),'poikkeamarivi ei näytä Poikkeavaa ruokailua valittuna');
+  ok(!(await p.locator('#day-factors button.active').count()),'poikkeamissa ei näy valittuna mitään (Poikkeava ruokailu kulkee ruokavaliovastauksessa)');
   await p.getByRole('button',{name:'Kyllä',exact:true}).click(); await p.waitForTimeout(1300); await flush();
   e=await stored();
   ok(e.diet==='yes'&&!e.day_factors.includes('unusual_eating')&&e.diet_note==='','Kyllä: poikkeama ja huomio poistuvat');

@@ -96,7 +96,12 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const inj=await p.evaluate(()=>{ const w=document.getElementById('track-injury-wrap'), ef=document.getElementById('extra-fields'), et=document.getElementById('extra-toggle');
     const vis=e=>!!e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none';
     return {vis:vis(w)&&!!document.querySelector('#injury-selector select, #injury-selector button'), inExtra:!!ef&&ef.contains(w), tog:vis(et)}; });
-  ok(inj.vis&&!inj.inExtra&&!inj.tog,'kivut näkyvät suoraan, lisäseurantanappia ei tarvita: '+JSON.stringify(inj));
+  ok(inj.vis&&!inj.inExtra&&!inj.tog,'kivut näkyvät suoraan, lisäseurantanappia ei ole: '+JSON.stringify(inj));
+  // v2.18.244: ei lisäseurantanappia: valittu terveysseuranta ja huomio näkyvät heti, poikkeamat ovat yhden napautuksen päässä
+  const ex=await p.evaluate(()=>{ Object.assign(S.settings.tracking,{bp:true,notes:true}); saveAll(); applyTrackingVisibility(); renderLog();
+    const vis=id=>{ const e=document.getElementById(id); return !!e&&e.offsetParent!==null; };
+    return {bp:vis('track-bp-wrap'), notes:vis('track-notes-wrap'), tog:!!document.getElementById('extra-toggle'), chips:document.querySelectorAll('#day-factors button').length}; });
+  ok(ex.bp&&ex.notes&&!ex.tog&&ex.chips>=4,'verenpaine ja huomio näkyvät ilman avaamista, poikkeamat valintoina: '+JSON.stringify(ex));
   ok(errs.length===0,'ei sivuvirheitä '+(errs.join(' | ')||''));
   await b.close();
   console.log(`\n${pass}/${pass+fail} läpi`);
