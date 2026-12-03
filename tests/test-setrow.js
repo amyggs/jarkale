@@ -56,6 +56,48 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
     }
   }
 
+  // v2.18.241: täytettävä rivi on aina isoin; pitkä luku pienenee mahtuakseen, eivätkä muut rivit ole silloin sitä isompia
+  console.log('\nTäytettävän rivin luku isoin (360 / 412 px, tekstikoko Normaali ja Järkäle)');
+  for(const ts of [1,1.3]) for(const w of [360,412]){
+    await p.setViewportSize({width:w,height:850});
+    for(const [kg,reps] of [['80','8'],['103,75','100']]){
+      const g=await p.evaluate(async([ts,kg,reps])=>{ TS_K=ts; tsApply(); setGymOpt('effort',''); setTab('treeni'); renderGym(); await new Promise(r=>setTimeout(r,80));
+        const row=document.querySelector('#view-treeni .set:has(.kgw)'), sets=row.parentElement;
+        const k=row.querySelector('input[data-f="kg"]'), r=row.querySelector('input[data-f="reps"]'); k.value=kg; k.dispatchEvent(new Event('input')); r.value=reps; r.dispatchEvent(new Event('input'));
+        const fs=e=>parseFloat(getComputedStyle(e).fontSize), out=[];
+        for(const i of [k,r]){ const cs=getComputedStyle(i), cv=document.createElement('canvas').getContext('2d'); cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+          const free=i.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2*parseFloat(cs.borderLeftWidth);
+          const others=[...sets.querySelectorAll('.set:not(:has(.kgw)) input[data-f="'+i.dataset.f+'"]')].map(fs);
+          out.push({f:i.dataset.f,px:fs(i),max:others.length?Math.max(...others):0,fits:cv.measureText(i.value).width<=free+0.5}); }
+        TS_K=1; tsApply(); return out; },[ts,kg,reps]);
+      for(const x of g){
+        ok(x.fits&&x.px>=x.max,`ts ${ts}, ${w} px, ${x.f} ${x.f==='kg'?kg:reps}: mahtuu, ${x.px} px ≥ muut ${x.max} px`);
+        if(kg==='80') ok(x.px>x.max,`ts ${ts}, ${w} px: lyhyt luku (${x.f}) on muita isompi (${x.px} > ${x.max})`);
+      }
+    }
+  }
+
+  // v2.18.241: aktiivinen rivi korkeampi ja korostettu; kuittaus siirtää ja kasvattaa seuraavan; napautus aktivoi tekemättömän rivin
+  console.log('\nAktiivinen rivi');
+  await p.setViewportSize({width:360,height:850});
+  const a1=await p.evaluate(async()=>{ setGymOpt('effort',''); const s=gSession(G.activeId); const ex=s.exercises[1]; ex.sets.forEach(x=>{x.done=false;}); GU.act={}; setTab('treeni'); renderGym();
+    const q=ri=>document.querySelector(`[data-set="1-${ri}"]`), h=ri=>q(ri).querySelector('.f').getBoundingClientRect().height;
+    const r={act0:q(0).classList.contains('act'),h0:h(0),h1:h(1)};
+    gToggleSet(s.id,1,0); r.act1=q(1).classList.contains('act'); r.grow1=q(1).classList.contains('grow'); r.act0after=q(0).classList.contains('act');
+    return r; });
+  ok(a1.act0&&a1.h0>=a1.h1+12,'aktiivinen rivi selvästi korkeampi ('+Math.round(a1.h0)+' vs '+Math.round(a1.h1)+' px)');
+  ok(a1.act1&&a1.grow1&&!a1.act0after,'kuittaus: seuraava rivi aktiiviseksi ja kasvaa');
+  const n1=await p.evaluate(()=>gSession(G.activeId).exercises[1].sets.length);
+  if(n1>=3){
+    await p.locator('[data-set="1-2"] input[data-f="reps"]').click(); await p.waitForTimeout(150);
+    const a2=await p.evaluate(()=>({act:document.querySelector('[data-set="1-2"]').classList.contains('act'),prev:document.querySelector('[data-set="1-1"]').classList.contains('act'),
+      foc:document.activeElement&&document.activeElement.closest('.set')?.dataset.set+'/'+document.activeElement.dataset.f,btns:document.querySelectorAll('[data-set="1-2"] .kgb').length}));
+    ok(a2.act&&!a2.prev&&a2.btns===4,'napautus tekemättömään riviin tekee siitä aktiivisen (− / + siirtyvät)');
+    ok(a2.foc==='1-2/reps','näppäimistö jää napautettuun kenttään ('+a2.foc+')');
+    await p.locator('[data-set="1-0"] input[data-f="kg"]').click(); await p.waitForTimeout(150);
+    ok(await p.evaluate(()=>!document.querySelector('[data-set="1-0"]').classList.contains('act')&&document.querySelector('[data-set="1-2"]').classList.contains('act')),'kuitattu rivi ei aktivoidu napautuksesta (korjataan kuten ennen)');
+  }
+
   console.log('\nPienennetty liikerivi');
   await p.evaluate(()=>{ setGymOpt('effort',''); const s=gSession(G.activeId); s.exercises[0].sets.forEach((x,i)=>{x.kg=[110,100,80][i];x.reps=[3,6,14][i];x.done=true;}); s.exercises[0].feel='hard'; GU.expanded[s.exercises[0].id]=false; setTab('treeni'); renderGym(); }); await p.waitForTimeout(150);
   for(const w of [360,412]){

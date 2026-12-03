@@ -76,7 +76,8 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
       await p.fill('[data-set="0-2"] input[data-f="kg"]','103,75'); await p.fill('[data-set="0-2"] input[data-f="reps"]','12');
       const g=await p.evaluate(()=>{ const row=document.querySelector('[data-set="0-2"]'); const rr=row.getBoundingClientRect(); const bad=[...row.querySelectorAll('input,button')].filter(e=>{ const r=e.getBoundingClientRect(); return r.right>rr.right+0.5||r.left<rr.left-0.5||(e.tagName==='INPUT'&&e.scrollWidth>e.clientWidth+1); }).length; return {bad, fh:Math.round(row.querySelector('.f').getBoundingClientRect().height), ck:Math.round(row.querySelector('.ck').getBoundingClientRect().height), kgw:row.querySelector('input[data-f=kg]').value, docW:document.documentElement.scrollWidth}; });
       ok(g.bad===0&&g.docW<=w,`${w} px, ${mode?'rasittavuus päällä':'pois'}: ei ylivuotoa (kentän korkeus ${g.fh}, nappi ${g.ck})`);
-      if(mode==='') ok(g.fh>=50,`${w} px: pois-tilassa kentät isompia (${g.fh} px)`); else ok(g.fh<=44,`${w} px: päällä-tilassa rivi tiiviimpi (${g.fh} px)`);
+      // v2.18.241: täytetty rivi aktivoituu (62 px, rasittavuus päällä 54 px)
+      if(mode==='') ok(g.fh>=60,`${w} px: pois-tilassa kentät isompia (${g.fh} px)`); else ok(g.fh<=54,`${w} px: päällä-tilassa rivi tiiviimpi (${g.fh} px)`);
     }
   }
   await p.setViewportSize({width:412,height:915});

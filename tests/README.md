@@ -21,7 +21,7 @@ tests/run.sh test-gym.js
 | `test-effort.js` | Valinnainen koetun rasittavuuden kirjaus (RIR/RPE): asetus, valinta kuitatun sarjan alla, tallennus RPE:nä, yhteenveto, edellinen kerta, jako |
 | `test-gymsettings.js` | Treeniasetukset Treeni-välilehdellä, pääasetuksissa vain pääkytkin, takaisin-ele, kapea näyttö |
 | `test-backup.js` | Varmuuskopiomuistutus Treeni-kodissa (ehdot, sulkeminen) ja napin siirtymä Asetusten Drive-osioon (ei suoraa latausta); Kirjaa-muistutus |
-| `test-setrow.js` | Toistojen − / + aktiivisella sarjalla (lähtö harmaasta ehdotuksesta), mahtuminen 360/412 px, pienennetyn liikerivin rivitys (nimi ei katkea kesken sanan) |
+| `test-setrow.js` | Toistojen − / + aktiivisella sarjalla (lähtö harmaasta ehdotuksesta), mahtuminen 360/412 px, pienennetyn liikerivin rivitys (nimi ei katkea kesken sanan), täytettävän rivin luku isoin ja mahtuu (tekstikoot Normaali ja Järkäle, 360/412 px, 80 ja 103,75 × 100), aktiivinen rivi korkeampi, kuittaus siirtää ja kasvattaa seuraavan, napautus aktivoi tekemättömän rivin ja pitää näppäimistön kentässä, kuitattu rivi ei aktivoidu |
 | `test-swap.js` | Vaihda liike kesken treenin: vanhan liikkeen tavoitepaino ja kirjoitetut kilot tyhjenevät, tehdyt sarjat säilyvät, ehdotus uuden liikkeen historiasta |
 | `test-sumwrap.js` | Yhteenvedon liikerivit: nimi ei katkea, pitkä sarjarivi siirtyy nimen alle; ennätys liikkeen omalla rivillä, ei erillistä listaa (näkymä, jaettava teksti) |
 | `test-swipereset.js` | Päivän vaihto pyyhkäisyllä: kesken vedon piiloutuva kortti (Kehon mittaus) ei jää sivuun siirretyksi, kun palataan tähän päivään |
