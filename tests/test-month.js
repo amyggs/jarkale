@@ -43,6 +43,11 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const card={a:await at('2026-11-02'),b:await at('2026-11-05')};
   await p.evaluate(()=>localStorage.setItem('jarkale-month-card-2026-10','1')); card.c=await at('2026-11-02');
   ok(/Lokakuu: 6 treeniä/.test(card.a)&&!card.b&&!card.c,'kuukauden alussa ehdotus kerran (ei 4. päivästä alkaen, ei ohituksen jälkeen)');
+  // v2.18.245: kortti treenilistan alla, eikä pelkkä kuukausikortti tuo listan yläpuolelle erillistä Aloita-riviä
+  await p.evaluate(()=>{ localStorage.removeItem('jarkale-month-card-2026-10'); localStorage.setItem('lastExport',String(Date.now())); localStorage.setItem('jarkale-news-seen','["x"]'); }); await p.clock.setFixedTime(new Date('2026-11-02T10:00:00'));
+  const pos=await p.evaluate(()=>{ GU.mode='home'; renderGym(); const v=document.getElementById('view-treeni'), all=[...v.querySelectorAll('*')], i=el=>el?all.indexOf(el):-1;
+    return {card:i(document.getElementById('month-card')), list:i(v.querySelector('.tr-free')), hist:i([...v.querySelectorAll('.tr-sec')].find(x=>/Tehdyt treenit/.test(x.textContent))), quick:!!v.querySelector('.tr-quick'), news:!!v.querySelector('#news-card,.news-card')}; });
+  ok(pos.card>=0&&pos.card>pos.list&&(pos.hist<0||pos.card<pos.hist)&&(pos.quick===pos.news),'kuukausikortti treenilistan alla ennen Tehdyt treenit, ei erillistä pikariviä sen takia: '+JSON.stringify(pos));
 
   ok(errs.length===0,'ei sivuvirheitä '+(errs.join(' | ')||''));
   await b.close();

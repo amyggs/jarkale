@@ -2341,11 +2341,11 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <!-- Päivä: poikkeamat valintoina suoraan näkyvissä (v2.18.244), sitten kivut -->
       <div id="day-factors" style="display:none;margin-bottom:12px"></div>
-      <!-- Jatkuvan kivun tarjous (renderPainCarry): edellisten päivien ratkaisemattomat kivut yhdellä napautuksella -->
-      <div id="pain-carry" style="display:none" class="card"></div>
       <!-- v2.18.243: kivut näkyvissä (ydintä), ei lisäseurantojen takana -->
       <div id="track-injury-wrap"><div style="margin-bottom:12px">
           <div class="lbl-small" style="margin-bottom:6px">Kivut</div>
+          <!-- Jatkuvat kivut (renderPainCarry): edellisten päivien ratkaisemattomat kivut yhdellä napautuksella. v2.18.245: Kivut-osion sisällä, ei erillisenä korttina -->
+          <div id="pain-carry" style="display:none" class="card"></div>
           <div id="injury-selector"></div>
         </div></div>
 
@@ -2558,7 +2558,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.244</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.245</span>
       </div>
     </div>
   </div>
@@ -2623,6 +2623,11 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.245", d:"joulukuu 2026", items:[
+    "Treeni-sivu: kuukauden alun Kuukausi kuvana -kortti näkyy treenilistan alla Tehdyt treenit -kohdan yläpuolella, ei enää Aloitan ja treenipäivien välissä. Kuun 1.–3. päivänä sivun yläosa pysyy samana kuin muulloin: treenilista, jossa seuraavan päivän rivillä on Aloita. Erillinen Seuraavana kierrossa -rivi listan yläpuolella tulee vain kiireellisten korttien (uutiset, varmuuskopio, iPhone-varoitus) kanssa.",
+    "Kivut tiiviimmäksi: kivuttomana päivänä Kivut-kohdassa on vain + Lisää kipupaikka; aiempien kipujen pikavalinnat ja koko kipupaikkalista ovat sen takana. Jatkuuko kipu? -kysymys on Kivut-osion sisällä (ennen erillinen kortti sen yläpuolella), eikä jatkuva kipu toistu pikavalintana. Lisätietoja kivusta -linkki vain, kun päivälle on kirjattu kipu. Jatkuvan kivun kirjaus edelleen 1 napautus; parantuneen kivun uudelleenkirjaus 2 (ennen 1).",
+    "Testit: test-month (kortti treenilistan alla, ei pikariviä pelkän kuukausikortin takia), test-polish (Kivut-osion tilat)."
+  ]},
   {v:"2.18.244", d:"joulukuu 2026", items:[
     "Kirjaa-sivu selkeämmäksi: Näytä lisäseurannat -nappi poistettu. Seurannoista valitut kohdat näkyvät aina omien otsikoidensa alla järjestyksessä mittaukset ja tuntemukset → Treeni ja kuormitus → Päivässä poikkeavaa ja kivut → Terveys → Huomio. Ryhmät erottaa ohut viiva. Seurannat-asetus päättää, mitä sivulla on; toista piilotuskerrosta ei enää ole.",
     "Päivän poikkeamat ovat valintoina suoraan näkyvissä (ennen bannerimaisen kortin takana): poikkeaman kirjaus 1 napautus (ennen 2). Valinnoissa lyhyet nimet (DAY_FACTORS.s: Stressi, Ruokailu, Fyysinen kuormitus); täysi nimi muualla ja aria-labelissa.",
@@ -8344,6 +8349,7 @@ function setGender(val){
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"3.12.2026", items:[
+    "Kivut-kohta on tiiviimpi: näkyvissä on vain tällä hetkellä jatkuva kipu ja Lisää kipupaikka -nappi. Aiemmat kipupaikat ja koko lista löytyvät napin takaa.",
     "Kirjaa-sivu on selkeämpi. Kaikki seurattavaksi valitsemasi näkyy suoraan omien otsikoidensa alla, eikä mitään tarvitse avata Näytä lisäseurannat -napista. Päivän poikkeamat (sairaus, stressi, alkoholi…) valitaan yhdellä napautuksella suoraan sivulta, ja kaikki valinnat näyttävät samalta kuin 1–5-asteikko.",
     "Kivut-kohta näkyy nyt Kirjaa-sivulla suoraan, eikä sitä tarvitse enää etsiä Näytä lisäseurannat -napin takaa.",
     "Pituus ja laskentakaava ovat nyt Mitat-sivun alareunassa, missä niitä käytetään. Ikä ja maksimisyke löytyvät Asetuksista kohdasta Treenit, cardio ja kaudet → Cardio-vyöhykkeet. Erillistä Profiili-osiota ei enää ole, ja aiemmin annetut tiedot säilyvät.",
@@ -9593,7 +9599,7 @@ function renderPainCarry(){
         <button class="chip grow" onclick="carryPain('${p.bodyPart}','huonompi')">Huonompi</button>
         <button class="chip grow" onclick="carryPain('${p.bodyPart}','ohi')">Ohi</button>
       </div></div>`;
-  }).join("")+`<div style="font-size:12px;color:var(--dim);margin-top:8px">Valinta kirjaa tämän päivän havainnon. Taso säilyy edellisestä, tarkenna tarvittaessa alla Kivut-kohdassa.</div>`;
+  }).join("")+`<div style="font-size:12px;color:var(--dim);margin-top:8px">Valinta kirjaa tämän päivän havainnon. Taso säilyy edellisestä, tarkenna tarvittaessa alle tulevasta kortista.</div>`;
 }
 
 function shouldShowDayStateCard(){
@@ -9927,7 +9933,8 @@ function renderInjurySelector(){
   Object.values(S.entries).forEach(en=>{
     getInjuryItems(en).forEach(i=>{ if(i.bodyPart) usedCounts[i.bodyPart]=(usedCounts[i.bodyPart]||0)+1; });
   });
-  const activeParts=new Set(items.map(i=>i.bodyPart));
+  // v2.18.245: jatkuva kipu (Jatkuuko kipu?) näkyy jo yllä, joten se ei toistu pikavalintana
+  const activeParts=new Set([...items.map(i=>i.bodyPart),...pendingPainCarry(S.date).map(i=>i.bodyPart)]);
   const quick=Object.entries(usedCounts)
     .sort((a,b)=>b[1]-a[1])
     .map(([id])=>INJURY_PARTS.find(p=>p.id===id))
@@ -9938,10 +9945,11 @@ function renderInjurySelector(){
     ${INJURY_PARTS.filter(p=>p.g===g&&!activeParts.has(p.id)).map(p=>`<option value="${p.id}">${p.l}</option>`).join("")}
   </optgroup>`).join("");
   // v2.16.7: kun kipuja on jo seurannassa, lisäysvalinnat piiloon yhden napin taakse
-  const addOpen=!items.length||S.injuryAddOpen;
+  // v2.18.245: lisäys aina napin takana (myös ilman kipuja): oletuksena näkyy vain tämän päivän ja jatkuvat kivut
+  const addOpen=!!S.injuryAddOpen;
   const addHTML=!addOpen?`<button class="inj-addbtn" onclick="S.injuryAddOpen=true;renderInjurySelector()">+ Lisää kipupaikka</button>`
   :`<div style="margin-bottom:8px">
-    ${items.length?`<button class="inj-addbtn open" onclick="S.injuryAddOpen=false;renderInjurySelector()">× Sulje lisäys</button>`:""}
+    <button class="inj-addbtn open" onclick="S.injuryAddOpen=false;renderInjurySelector()">× Sulje lisäys</button>
     ${quick.length?`<div class="stars choice-wrap inj-quick">
       ${quick.map(p=>`<button onclick="addInjuryItem('${p.id}')">+ ${p.l}</button>`).join("")}
     </div>`:""}
@@ -9953,7 +9961,8 @@ function renderInjurySelector(){
 
   // v2.18.150: lisätiedot linkin takana, ellei niihin ole jo kirjoitettu
   const notesOpen=(S.injury_notes||"").trim()||S.showInjNotes;
-  el.innerHTML=existingHTML+addHTML+(notesOpen?`<textarea id="inp-injury" placeholder="Lisätietoja (valinnainen)…" rows="2"
+  // v2.18.245: lisätietolinkki vain, kun tälle päivälle on kirjattu kipu (tai lisätietoja on jo kirjoitettu)
+  el.innerHTML=existingHTML+addHTML+(!notesOpen&&!items.length?"":notesOpen?`<textarea id="inp-injury" placeholder="Lisätietoja (valinnainen)…" rows="2"
     oninput="S.injury_notes=this.value;saveDraft();scheduleAutoSave()"
     class="inj-notes">${esc(S.injury_notes)}</textarea>`:`<button class="df-open" onclick="S.showInjNotes=true;renderInjurySelector();setTimeout(()=>document.getElementById('inp-injury')?.focus(),30)">+ Lisätietoja kivusta</button>`);
 }
@@ -11971,7 +11980,8 @@ function gymHomeHTML(){
   // v2.18.238: ilmoituskortit (uutiset, kuukauden jako, varmuuskopio) eivät saa työntää seuraavaa treeniä näkymän alle:
   // korttien yläpuolelle tulee yksi Seuraavana-rivi (sama kuin Kirjaa-näkymässä), kun kortteja on näkyvissä.
   // v2.18.240: varmuuskopiokehote vain yhdessä paikassa: Kirjaa-sivulla, jos se on käytössä, muuten täällä. iPhone-varoitus molemmissa.
-  const cards=act?"":newsCardHTML()+monthShareCardHTML()+(iosDataCardHTML()||(isGymOnly()?firstBackupHTML()||gBackupNudgeHTML():""));
+  // v2.18.245: kuukausikortti ei ole kiireellinen: se näkyy treenilistan alla (Tehdyt treenit -kohdassa), ei Aloitan ja päivien välissä
+  const cards=act?"":newsCardHTML()+(iosDataCardHTML()||(isGymOnly()?firstBackupHTML()||gBackupNudgeHTML():""));
   if(!p){
     h+=cards;
     h+=`<div class="g-empty"><div class="n">Tee oma ohjelma</div><div class="s">Kirjoita liikkeet riveinä, esim. <b>Penkkipunnerrus 3x8-10 80</b>, tai liitä valmis ohjelma tekstinä.<br>Ei kirjoitettua ohjelmaa? Kirjoita liikkeet, joita teet nyt salilla. Niistä tulee ohjelma, jota voit muokata myöhemmin.</div>
@@ -12028,6 +12038,7 @@ function gymHomeHTML(){
   if(hist.length){
     // v2.18.56: "Tehdyt treenit" avattavana laatikkona (oletuksena kiinni, tila muistetaan)
     const hOpen=histOpen();
+    if(!act) h+=monthShareCardHTML();
     h+=`<div class="tr-sec tr-sec-act"><span>Tehdyt treenit</span><button class="tr-seclink" onclick="gShareMonth()">Jaa kuukausi</button></div><div class="tr-list"><button class="tr-row tr-btn ex-grp-h" aria-expanded="${hOpen}" onclick="histToggle()"><div class="t"><div class="n">${hist.length} ${hist.length===1?"treeni":"treeniä"}</div><div class="s">Viimeksi ${gDay(hist[0].date)} · ${esc(hist[0].dayName)}</div></div><span class="chev">${hOpen?"▾":"▸"}</span></button>`;
     h+=`</div>`;
     if(hOpen) h+=gHistListHTML(hist);

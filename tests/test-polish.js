@@ -102,6 +102,20 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
     const vis=id=>{ const e=document.getElementById(id); return !!e&&e.offsetParent!==null; };
     return {bp:vis('track-bp-wrap'), notes:vis('track-notes-wrap'), tog:!!document.getElementById('extra-toggle'), chips:document.querySelectorAll('#day-factors button').length}; });
   ok(ex.bp&&ex.notes&&!ex.tog&&ex.chips>=4,'verenpaine ja huomio näkyvät ilman avaamista, poikkeamat valintoina: '+JSON.stringify(ex));
+  // v2.18.245: Kivut tiiviisti: kivuttomana päivänä vain lisäysnappi; jatkuva kipu osion sisällä eikä toistu pikavalintana
+  const k0=await p.evaluate(()=>{ const sel=document.getElementById('injury-selector'), w=document.getElementById('track-injury-wrap');
+    return {btn:!!sel.querySelector('.inj-addbtn:not(.open)'), select:!!sel.querySelector('.inj-select'), notes:/Lisätietoja/.test(sel.textContent), quick:!!sel.querySelector('.inj-quick')}; });
+  ok(k0.btn&&!k0.select&&!k0.notes&&!k0.quick,'kivuttomana päivänä Kivut-kohdassa vain + Lisää kipupaikka: '+JSON.stringify(k0));
+  const k1=await p.evaluate(()=>{ const d=new Date(); d.setDate(d.getDate()-1); const y=d.toISOString().slice(0,10); const d2=new Date(); d2.setDate(d2.getDate()-20); const o=d2.toISOString().slice(0,10);
+    S.entries[o]={date:o,injury_items:[{bodyPart:'lono',painLevel:2,direction:'sama',resolved:true}]};
+    S.entries[y]={date:y,injury_items:[{bodyPart:'alaselka',painLevel:3,direction:'sama',resolved:false}]}; renderLog();
+    const w=document.getElementById('track-injury-wrap'), pc=document.getElementById('pain-carry');
+    S.injuryAddOpen=true; renderInjurySelector(); const q=[...document.querySelectorAll('#injury-selector .inj-quick button')].map(b=>b.textContent.trim());
+    S.injuryAddOpen=false; renderInjurySelector();
+    return {inside:w.contains(pc)&&pc.offsetParent!==null, q}; });
+  ok(k1.inside&&!k1.q.some(t=>/Alaselkä/.test(t))&&k1.q.some(t=>/Lonkka oikea/.test(t)),'jatkuva kipu Kivut-osion sisällä, ei pikavalintana; vanha kipu lisäyksen takana: '+JSON.stringify(k1));
+  const k2=await p.evaluate(()=>{ carryPain('alaselka','ennallaan'); const sel=document.getElementById('injury-selector'); return {card:!!sel.querySelector('.inj-card'), notes:/Lisätietoja kivusta/.test(sel.textContent)}; });
+  ok(k2.card&&k2.notes,'kirjattu kipu korttina ja lisätietolinkki näkyy vasta silloin: '+JSON.stringify(k2));
   ok(errs.length===0,'ei sivuvirheitä '+(errs.join(' | ')||''));
   await b.close();
   console.log(`\n${pass}/${pass+fail} läpi`);
