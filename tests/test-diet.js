@@ -17,7 +17,7 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
     localStorage.setItem('seuranta-settings',JSON.stringify({theme:'dark',tracking:{weight:true,recovery:true,diet,dietCheck:diet}})); },diet); await p.reload(); await p.waitForFunction(()=>typeof setDiet==='function'); await p.waitForTimeout(300); };
   const flush=()=>p.evaluate(()=>flushPendingAutoSave());
   const stored=()=>p.evaluate(()=>(JSON.parse(localStorage.getItem('seuranta-entries')||'{}'))[today()]||null);
-  const chips=()=>p.evaluate(()=>{ renderDayFactors(); return [...document.querySelectorAll('#day-factors button')].map(c=>c.getAttribute('aria-label')); });
+  const chips=()=>p.evaluate(()=>{ S.showDayFactors=true; renderDayFactors(); return [...document.querySelectorAll('#day-factors .stars button')].map(c=>c.getAttribute('aria-label')); });
 
   console.log('\nSeuranta pois (oletus)');
   await setup(false);

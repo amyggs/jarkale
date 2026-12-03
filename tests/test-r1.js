@@ -134,9 +134,9 @@ const stored=(p,ds)=>p.evaluate(ds=>(JSON.parse(localStorage.getItem('seuranta-e
   console.log('\nPäivän tekijät');
   await p.evaluate(()=>{ const d=new Date(); d.setDate(d.getDate()-41); const ds=d.toISOString().slice(0,10); flushPendingAutoSave(); S.date=ds; loadDayIntoForm(ds); renderLog(); });
   const D41=dAgo(41);
-  // v2.18.244: valinnat suoraan näkyvissä, yksi napautus kirjaa poikkeaman
-  ok(await p.locator('#day-factors button',{hasText:'Sairas'}).isVisible(),'poikkeamavalinnat näkyvät suoraan ilman avaamista');
-  await clickText(p,'Sairas'); await flush(p);
+  // v2.18.246: poikkeamat + Lisää poikkeama -napin takana (harvinainen); valittu pitää valinnat näkyvissä
+  ok(await p.locator('#day-factors .df-add').isVisible()&&!(await p.locator('#day-factors .stars').count()),'tavallisena päivänä vain + Lisää poikkeama');
+  await p.locator('#day-factors .df-add').click(); await clickText(p,'Sairas'); await flush(p);
   e=await stored(p,D41);
   ok(e&&JSON.stringify(e.day_factors)==='["illness"]','yksi tagi tallentuu (localStorage)');
   ok(e&&e.weight==null&&e.sleep==null&&!e.training_done,'pelkkä tagi riittää päivän säilyttämiseen');
@@ -149,7 +149,7 @@ const stored=(p,ds)=>p.evaluate(ds=>(JSON.parse(localStorage.getItem('seuranta-e
   ok(JSON.stringify((await entry(p,D41)).day_factors)==='["illness","high_stress"]','tagit säilyvät reloadissa');
   // v2.18.244: valinnat pysyvät näkyvissä myös päivää vaihdettaessa (ei suljettavaa tilaa)
   await p.evaluate(D=>{ if(S.date!==D){ S.date=D; loadDayIntoForm(D); } renderDayFactors(); },D41);
-  ok(await p.evaluate(()=>{ const on=[...document.querySelectorAll('#day-factors button.active')].map(c=>c.textContent); return on.some(t=>/Sairas/.test(t))&&!document.querySelector('#day-factors .df-open'); }),'valitut poikkeamat korostettuina valinnoissa');
+  ok(await p.evaluate(()=>{ const on=[...document.querySelectorAll('#day-factors button.active')].map(c=>c.textContent); return on.some(t=>/Sairas/.test(t))&&!document.querySelector('#day-factors .df-add'); }),'valitut poikkeamat pysyvät näkyvissä korostettuina (ei lisäysnappia)');
   const streakOk=await p.evaluate(ds=>hasMeaningfulEntry(S.entries[ds]),D41);
   ok(streakOk,'tagipäivä lasketaan kirjatuksi (hasMeaningfulEntry)');
 

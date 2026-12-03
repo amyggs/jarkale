@@ -100,8 +100,8 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   // v2.18.244: ei lisäseurantanappia: valittu terveysseuranta ja huomio näkyvät heti, poikkeamat ovat yhden napautuksen päässä
   const ex=await p.evaluate(()=>{ Object.assign(S.settings.tracking,{bp:true,notes:true}); saveAll(); applyTrackingVisibility(); renderLog();
     const vis=id=>{ const e=document.getElementById(id); return !!e&&e.offsetParent!==null; };
-    return {bp:vis('track-bp-wrap'), notes:vis('track-notes-wrap'), tog:!!document.getElementById('extra-toggle'), chips:document.querySelectorAll('#day-factors button').length}; });
-  ok(ex.bp&&ex.notes&&!ex.tog&&ex.chips>=4,'verenpaine ja huomio näkyvät ilman avaamista, poikkeamat valintoina: '+JSON.stringify(ex));
+    return {bp:vis('track-bp-wrap'), notes:vis('track-notes-wrap'), tog:!!document.getElementById('extra-toggle'), add:!!document.querySelector('#day-factors .df-add'), chips:document.querySelectorAll('#day-factors .stars button').length}; });
+  ok(ex.bp&&ex.notes&&!ex.tog&&ex.add&&ex.chips===0,'verenpaine ja huomio näkyvät ilman avaamista; poikkeamat + Lisää poikkeama -napin takana (v2.18.246): '+JSON.stringify(ex));
   // v2.18.245: Kivut tiiviisti: kivuttomana päivänä vain lisäysnappi; jatkuva kipu osion sisällä eikä toistu pikavalintana
   const k0=await p.evaluate(()=>{ const sel=document.getElementById('injury-selector'), w=document.getElementById('track-injury-wrap');
     return {btn:!!sel.querySelector('.inj-addbtn:not(.open)'), select:!!sel.querySelector('.inj-select'), notes:/Lisätietoja/.test(sel.textContent), quick:!!sel.querySelector('.inj-quick')}; });
