@@ -21,8 +21,8 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   await p.locator('.su-choice',{hasText:'Kirjata treenejä'}).click(); await p.waitForTimeout(300);
   await p.evaluate(()=>setTab('asetukset')); await p.waitForTimeout(200);
   const order=await toggleOrder();
-  ok(JSON.stringify(order)===JSON.stringify(['tracking','data','appearance','goals','meds','training','profile','technical','changelog']),'järjestys: seuranta, Drive, ulkoasu, tavoitteet, lääkkeet, treenit, profiili, muut, uutta ('+order.join(',')+')');
-  ok(!(await vis('#prof-section')),'profiililomake ei ole auki Asetusten alussa');
+  ok(JSON.stringify(order)===JSON.stringify(['tracking','data','appearance','goals','meds','training','technical','changelog']),'järjestys: seuranta, Drive, ulkoasu, tavoitteet, lääkkeet, treenit, profiili, muut, uutta ('+order.join(',')+')');
+  ok(await p.evaluate(()=>!document.getElementById('stgl-profile')&&!document.getElementById('prof-section')),'Profiili-osiota ei ole (v2.18.242: tiedot Mitoissa ja Cardio-vyöhykkeissä)');
   const first=await p.evaluate(()=>{ const v=document.getElementById('view-asetukset'); const c=[...v.children].find(e=>getComputedStyle(e).display!=='none'&&e.offsetHeight>0); return c&&c.id; });
   ok(first==='stgl-tracking','ensimmäinen näkyvä on Mitä seuraat ('+first+')');
   ok(/Varmuuskopio ja Drive · Drive ei käytössä/.test(await label('data')),'Drive-tila otsikossa: '+await label('data'));
@@ -39,8 +39,11 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   ok(/Ulkoasu · Magnesium/.test(await label('appearance')),'otsikko päivittyy teeman vaihdossa: '+await label('appearance'));
   await p.evaluate(()=>{ SETTINGS_TOGGLES.technical=true; renderAsetukset(); }); await p.waitForTimeout(100);
   ok(await vis('#haptics-section')&&await vis('#api-key-section'),'Muut asetukset: värinä ja Claude API');
-  await p.evaluate(()=>{ SETTINGS_TOGGLES.profile=true; renderAsetukset(); }); await p.waitForTimeout(100);
-  ok(await vis('#prof-section'),'Profiili avautuu');
+  await p.evaluate(()=>{ SETTINGS_TOGGLES.training=true; renderAsetukset(); }); await p.waitForTimeout(100);
+  ok(await vis('#hr-profile'),'ikä ja maksimisyke ovat Cardio-vyöhykkeissä');
+  await p.locator('#hr-profile input').first().fill('40'); await p.locator('#hr-profile input').first().dispatchEvent('change'); await p.waitForTimeout(100);
+  ok(await p.evaluate(()=>S.settings.profile.age===40&&getMaxHR()===180&&/220 − 40 = 180/.test(document.getElementById('cardio-zone-settings').innerText)),'ikä tallentuu ja maksimisyke lasketaan siitä');
+  await p.evaluate(()=>{ SETTINGS_TOGGLES.training=false; renderAsetukset(); });
   await p.evaluate(()=>{ const s=syncState(); s.enabled=true; localStorage.setItem('jarkale-sync',JSON.stringify(s)); try{ saveSyncState&&saveSyncState(s);}catch(_){}; renderSyncUI(); });
   const dl=await label('data');
   ok(/Drive käytössä/.test(dl)||!(await p.evaluate(()=>syncState().enabled)),'Drive päällä näkyy otsikossa: '+dl);
@@ -84,6 +87,12 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   await p.locator('.mo-needs button',{hasText:'Mies'}).click(); await p.waitForTimeout(150);
   mt=await p.locator('#historia-content').innerText();
   ok(!(await p.locator('.mo-needs').count())&&(await p.evaluate(()=>S.settings.gender))==='male','kortti poistuu, sukupuoli tallentui');
+  ok(/Pituus 190 cm · Kaava mies/.test(await p.locator('.mo-prof').innerText()),'Mitat-sivun alareunassa näkyvät laskennan tiedot (v2.18.242)');
+  await p.locator('.mo-prof .mp-e').click(); await p.waitForTimeout(100);
+  await p.locator('.mo-prof input').first().fill('185'); await p.locator('.mo-prof input').first().dispatchEvent('change'); await p.waitForTimeout(100);
+  await p.locator('.mo-prof button',{hasText:'Nainen'}).click(); await p.waitForTimeout(100);
+  ok(await p.evaluate(()=>S.settings.profile.height===185&&S.settings.gender==='female'),'pituuden ja kaavan voi muuttaa Mitat-sivulla');
+  await p.evaluate(()=>{ setGender('male'); MEAS_PROF_OPEN=false; renderMeasurements(); });
   ok(/Rasvaprosentti · Navy/.test(mt)&&/FFMI/.test(mt),'Navy ja FFMI laskettu täytön jälkeen');
   await p.evaluate(()=>{ S.measurements[0].sf_chest=10; S.measurements[0].sf_abd=20; S.measurements[0].sf_thigh=15; saveAll(); renderMeasurements(); }); await p.waitForTimeout(150);
   mt=await p.locator('#historia-content').innerText();

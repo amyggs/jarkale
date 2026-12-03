@@ -511,13 +511,21 @@ html,body{font-family:Manrope,-apple-system,"Segoe UI",system-ui,sans-serif;font
 .wr-note{font-size:13px;color:var(--dim);line-height:1.5;}
 .wr-link{border:none;background:transparent;color:var(--orange);font:700 13px Manrope,system-ui,sans-serif;padding:12px 0 0;min-height:40px;}
 .mo-needs{margin-bottom:12px;border:1.5px solid var(--orange)!important}
+.mo-prof{margin-top:12px}
+.mo-prof .mp-l{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim)}
+.mo-prof .mp-l b{color:var(--text);font-weight:700}
+.mo-prof .mp-e{flex-shrink:0;position:relative;background:none;border:none;padding:0;color:var(--text);font:700 13px Manrope,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.mo-prof .mp-e::after{content:"";position:absolute;inset:-12px -10px}
+.mo-prof .mp-g{display:flex;gap:8px;margin-top:6px}
+.mo-prof .mp-g button{flex:1;height:44px;border-radius:12px;border:1.5px solid var(--bord);background:var(--surf2);color:var(--dim);font:600 14px Manrope,system-ui,sans-serif}
+.mo-prof .mp-g button.on{border-color:var(--text);color:var(--text);font-weight:800}
 .mo-needs .mn-h{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--text);margin-bottom:6px}
 .mo-needs .mn-t{font-size:12px;color:var(--dim);line-height:1.5}
-.mo-needs .mn-row{display:flex;gap:10px;margin-top:10px}
-.mo-needs .mn-f{flex:1;min-width:0}
-.mo-needs .mn-in{display:flex;align-items:center;gap:6px}
-.mo-needs .mn-in input{flex:1;min-width:0;height:44px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font-size:15px;text-align:center;outline:none}
-.mo-needs .mn-in small{color:var(--dim);font-size:11px}
+:is(.mo-needs,.mo-prof) .mn-row{display:flex;gap:10px;margin-top:10px}
+:is(.mo-needs,.mo-prof) .mn-f{flex:1;min-width:0}
+:is(.mo-needs,.mo-prof) .mn-in{display:flex;align-items:center;gap:6px}
+:is(.mo-needs,.mo-prof) .mn-in input{flex:1;min-width:0;height:44px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font-size:15px;text-align:center;outline:none}
+:is(.mo-needs,.mo-prof) .mn-in small{color:var(--dim);font-size:11px}
 .mo-needs .mn-g{display:flex;gap:8px}
 .mo-needs .mn-g button{flex:1;height:44px;border-radius:12px;border:1.5px solid var(--bord);background:var(--surf2);color:var(--text);font:600 14px Manrope,system-ui,sans-serif}
 .mo-needs .mn-s{font-size:11px;color:var(--dim);margin-top:6px}
@@ -2530,15 +2538,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
         </div>
       </div>
 
-      <!-- Profiili toggle (v2.18.98: ei enää aina auki Asetusten ylimpänä) -->
-      <div id="stgl-profile" style="margin-bottom:8px"></div>
-      <div id="stgl-content-profile" style="display:none;margin-bottom:4px">
-<div class="card">
-        <div class="ttl-ico" style="color:var(--text);font-weight:700;font-size:15px;margin-bottom:14px"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="4"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0"/></svg>Profiili</div>
-        <div id="prof-section"></div>
-        <div id="gender-section"></div>
-      </div>
-      </div>
+      <!-- v2.18.242: Profiili-osio poistettu: pituus ja laskentakaava Mitat-sivulla, ikä ja maksimisyke Cardio-vyöhykkeissä -->
 
       <!-- Muut asetukset (v2.18.98: ent. Tekniset asetukset; teema siirtyi Ulkoasuun) -->
       <div id="stgl-technical" style="margin-bottom:8px"></div>
@@ -2563,7 +2563,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.241</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.242</span>
       </div>
     </div>
   </div>
@@ -2628,6 +2628,9 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.242", d:"joulukuu 2026", items:[
+    "Profiili-osio poistettu Asetuksista: pituus ja laskentakaava (mies/nainen) ovat Mitat-sivun alareunassa (Laskennan tiedot, measProfHTML; ikä siellä vain ihopoimujen kanssa), ikä ja maksimisyke Asetukset → Treenit, cardio ja kaudet → Cardio-vyöhykkeet. Tiedot samassa paikassa kuin ennen (S.settings.profile, S.settings.gender): synkronointi, CSV- ja PT-vienti ennallaan. Sukupuolivalinnat Muu ja En halua kertoa poistuivat näkyvistä: tieto vaikuttaa vain laskentakaavaan ja kuukautisseurannan oletukseen. Ruutukohtaiset tekstit päivitetty. Testi: test-settings.js."
+  ]},
   {v:"2.18.241", d:"joulukuu 2026", items:[
     "Treeni: täytettävä sarja on aktiivinen rivi (.set.act): nousee omalle kohotetulle pohjalleen (varjo, vaaleampi tausta, hieman kortin reunojen yli), korkeampi (62 px, muut 46 px; rasittavuus päällä 54 px), korostettu reuna ja ✓-nappi, ehdotus näkyvämpi ja luku aina näkymän isoin. Koko lasketaan luvun mukaan (gFitAdj): esim. 80 noin 23 px, muut rivit 18 px. Pitkä luku (103,75 tai 100 toistoa) pienenee mahtuakseen, ja saman liikkeen muut rivit ovat silloin enintään yhtä isoja. Toimii kaikilla tekstikoko-asetuksilla.",
     "Kuittaus siirtää aktiivisuuden seuraavalle tekemättömälle riville, joka kasvaa näkyvästi (animaatio, ei vähennetyn liikkeen asetuksella). Tekemättömän rivin napautus tekee siitä aktiivisen ja näppäimistö jää samaan kenttään (gActivate); kuitatut rivit korjataan kuten ennen, ja peruttu rivi aktivoituu. Testit: test-setrow.js, test-effort.js."
@@ -4127,9 +4130,14 @@ function renderCardioZoneSettings() {
     {key:"korkea", lbl:"Korkea aerobinen", col:"#C8B400", hint:"70–80% max"},
     {key:"anaer",  lbl:"Anaerobinen",       col:"#E07B00", hint:"80–100% max"},
   ];
-  let h = `<div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:10px">Vyöhykkeiden rajat (bpm)</div>`;
+  // v2.18.242: ikä ja maksimisyke täällä (ent. Asetukset → Profiili), koska ne määräävät vyöhykkeet
+  const pf=S.settings.profile||{}, cmx=getCalcMaxHR();
+  const pin=(k,l,u,v,ph)=>`<div style="flex:1;min-width:0"><div class="lbl-small">${l}</div><div style="display:flex;align-items:center;gap:6px"><input type="text" inputmode="numeric" value="${v||""}" placeholder="${ph}" aria-label="${l}" onchange="setProfile('${k}',this.value)" style="flex:1;min-width:0;width:100%;height:44px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font-size:15px;text-align:center;outline:none"><span style="color:var(--dim);font-size:11px">${u}</span></div></div>`;
+  let h = `<div id="hr-profile" style="display:flex;gap:10px;margin-bottom:6px">${pin("age","Ikä","v",pf.age,"–")}${pin("maxHR","Maksimisyke","bpm",pf.maxHR,cmx||"–")}</div>
+    <div style="font-size:11px;color:var(--dim);line-height:1.5;margin-bottom:14px">${!pf.maxHR&&cmx?`Laskennallinen maksimisyke 220 − ${pf.age} = ${cmx}. Jos tiedät omasi, kirjoita se.`:"Maksimisyke lasketaan iästä (220 − ikä), ellei omaa arvoa ole annettu."}</div>`;
+  h += `<div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:10px">Vyöhykkeiden rajat (bpm)</div>`;
   if(!maxHR && !zones) {
-    h += `<div style="font-size:13px;color:var(--dim)">Aseta ikä tai maksimisyke profiiliin niin rajat lasketaan automaattisesti.</div>`;
+    h += `<div style="font-size:13px;color:var(--dim)">Anna ikä tai maksimisyke, niin rajat lasketaan automaattisesti.</div>`;
   } else {
     zoneList.forEach(z => {
       const lo = zones?.[z.key]?.lo ?? "—";
@@ -7323,12 +7331,25 @@ function measNeedsHTML(n){
   const inp=(k,l,u,ph)=>`<label class="mn-f"><span class="lbl-small">${l}</span><span class="mn-in"><input type="text" inputmode="decimal" placeholder="${ph}" onchange="measSetProfile('${k}',this.value)"><small>${u}</small></span></label>`;
   return `<div class="card mo-needs">
     <div class="mn-h">${ico("alert",15)} Laskentaan puuttuu ${miss.join(" ja ").replace(/ ja (?=.* ja )/,", ")}</div>
-    <div class="mn-t">Ilman ${miss.length>1?"näitä":"tätä"} ei lasketa ${what.join(" eikä ")}. Mittaukset tallentuvat silti. Tiedot tallentuvat Profiiliin (Asetukset), ja niitä voi muuttaa myöhemmin siellä.</div>
+    <div class="mn-t">Ilman ${miss.length>1?"näitä":"tätä"} ei lasketa ${what.join(" eikä ")}. Mittaukset tallentuvat silti. Tietoja voi muuttaa myöhemmin Mitat-sivun alareunasta (Laskennan tiedot).</div>
     ${n.height||n.age?`<div class="mn-row">${n.height?inp("height","Pituus","cm","esim. 178"):""}${n.age?inp("age","Ikä","v","esim. 40"):""}</div>`:""}
     ${n.gender?`<div class="lbl-small" style="margin-top:10px">Laskentakaava</div><div class="mn-g"><button onclick="measSetGender('male')">Mies</button><button onclick="measSetGender('female')">Nainen</button></div><div class="mn-s">Kaavat on laadittu erikseen miehille ja naisille.</div>`:""}
   </div>`;
 }
-function measSetProfile(k,v){ const n=parseNum(v); if(n==null||!(n>0)) return; setProfile(k,k==="age"?Math.round(n):n); renderMeasurements(); }
+let MEAS_PROF_OPEN=false;
+function measProfHTML(all){
+  const p=S.settings.profile||{}, g=S.settings.gender, hasSf=all.some(m=>SKINFOLD_FIELDS_ALL.some(f=>m[f.k]!=null));
+  const gl=g==="male"?"mies":g==="female"?"nainen":"ei valittu";
+  const sum=`Pituus <b>${p.height?String(p.height).replace(".",",")+" cm":"–"}</b> · Kaava <b>${gl}</b>${hasSf?` · Ikä <b>${p.age?p.age+" v":"–"}</b>`:""}`;
+  if(!MEAS_PROF_OPEN) return `<div class="card mo-prof"><div class="mp-l"><span>${sum}</span><button class="mp-e" onclick="MEAS_PROF_OPEN=true;renderMeasurements()">Muokkaa</button></div></div>`;
+  const inp=(k,l,u,v)=>`<label class="mn-f"><span class="lbl-small">${l}</span><span class="mn-in"><input type="text" inputmode="decimal" value="${v!=null?String(v).replace(".",","):""}" placeholder="–" onchange="measSetProfile('${k}',this.value,true)"><small>${u}</small></span></label>`;
+  return `<div class="card mo-prof"><div class="mp-l"><b>Laskennan tiedot</b><button class="mp-e" onclick="MEAS_PROF_OPEN=false;renderMeasurements()">Valmis</button></div>
+    <div class="mn-row">${inp("height","Pituus","cm",p.height)}${hasSf?inp("age","Ikä","v",p.age):""}</div>
+    <div class="lbl-small" style="margin-top:10px">Laskentakaava</div>
+    <div class="mp-g"><button class="${g==="male"?"on":""}" aria-pressed="${g==="male"}" onclick="measSetGender('male')">Mies</button><button class="${g==="female"?"on":""}" aria-pressed="${g==="female"}" onclick="measSetGender('female')">Nainen</button></div>
+    <div class="mn-s" style="font-size:11px;color:var(--dim);margin-top:8px;line-height:1.5">Pituutta ja kaavaa käytetään rasvaprosenttiarvioon (Navy) ja lihasmassaindeksiin (FFMI)${hasSf?", ikää ihopoimuarvioon":""}. Kaavat on laadittu erikseen miehille ja naisille.</div></div>`;
+}
+function measSetProfile(k,v,allowClear){ if(allowClear&&String(v).trim()===""){ setProfile(k,null); renderMeasurements(); return; } const n=parseNum(v); if(n==null||!(n>0)) return; setProfile(k,k==="age"?Math.round(n):n); renderMeasurements(); }
 function measSetGender(g){ setGender(g); renderMeasurements(); }
 // v2.15.2: "Lisää mittaus" sivun yläosaan (Ampiaisessa keltaiselle pohjalle); lomakkeen ollessa auki yläosa on tyhjä
 function renderMeasurements(){
@@ -7592,7 +7613,7 @@ function renderMeasurementsInner(){
     return;
   }
   const der=all.map(measDerived);
-  let h="";
+  let h="", measNeedsShown=false;
 
   // 1) Lisää-nappi tai lomake ylimpänä
   h+=MEAS_FORM.show ? buildMeasFormHTML()
@@ -7601,7 +7622,7 @@ function renderMeasurementsInner(){
   // v2.18.240: kortti vain, kun kirjatuista mitoista voisi laskea (vyötärö + kaula Navy/FFMI, ihopoimut JP); muuten se olisi pelkkä kehote
   if(all.length&&!MEAS_FORM.show){ const nd=measNeeds(all,false), navyOk=all.some(m=>m.wn!=null&&m.neck!=null);
     if(!navyOk){ nd.height=false; if(!nd.sf) nd.gender=false; }
-    h+=measNeedsHTML(nd); }
+    const nh=measNeedsHTML(nd); h+=nh; measNeedsShown=!!nh; }
   if(all.length){
     const first=all[0], last=all[all.length-1];
     const multiYear=first.date.slice(0,4)!==last.date.slice(0,4)||last.date.slice(0,4)!==today().slice(0,4);
@@ -7688,6 +7709,8 @@ function renderMeasurementsInner(){
     </div>`;
   }
 
+  // v2.18.242: pituus, laskentakaava ja (ihopoimuilla) ikä täällä, missä niitä käytetään (ent. Asetukset → Profiili)
+  if(all.length&&!MEAS_FORM.show&&!measNeedsShown) h+=measProfHTML(all);
   el.innerHTML=h;
   if(MEAS_FORM.show){ const sc=el.querySelector(".mo-scroll"); if(sc) sc.scrollLeft=0; }
 }
@@ -7702,7 +7725,7 @@ function buildMeasFormHTML(){
   const fv=k=>f.values[k]==null?"":String(f.values[k]).replace(".",",");
   const bfHint=!genderSet
     ? `${ico("alert",13)} Rasvaprosentti- ja FFMI-arvio tarvitsevat sukupuolen (laskentakaava) ja pituuden. Mittaukset tallentuvat silti normaalisti.`
-    : `${ico("bulb",13)} Navy-metodi: ${isFemale?"Vyötärö (napa) + kaula + lantio + pituus profiilissa = rasvaprosentti.":"Vyötärö (napa) + kaula + pituus profiilissa = rasvaprosentti."} Karkea arvio — ei huomioi lihasmassaa.<br>${ico("dumbbell",13)} FFMI: lasketaan automaattisesti painosta, rasvaprosentista ja pituudesta, erikseen Navy-arviosta ja ihopoimuista, jos ne on mitattu. Kertoo lihasmassan suhteessa pituuteen — hyvä tapa seurata kehittyykö lihasmassa vai vain paino.`;
+    : `${ico("bulb",13)} Navy-metodi: ${isFemale?"Vyötärö (napa) + kaula + lantio + pituus = rasvaprosentti.":"Vyötärö (napa) + kaula + pituus = rasvaprosentti."} Karkea arvio — ei huomioi lihasmassaa.<br>${ico("dumbbell",13)} FFMI: lasketaan automaattisesti painosta, rasvaprosentista ja pituudesta, erikseen Navy-arviosta ja ihopoimuista, jos ne on mitattu. Kertoo lihasmassan suhteessa pituuteen — hyvä tapa seurata kehittyykö lihasmassa vai vain paino.`;
   return `<div class="card" style="margin-bottom:14px;border-color:rgba(249,115,22,.4)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <span style="color:var(--text);font-weight:600">${f.editing?"Muokkaa mittausta":"Uusi mittaus"}</span>
@@ -7838,64 +7861,9 @@ function setProfile(key,val){
   if(!S.settings.profile) S.settings.profile={};
   S.settings.profile[key]=val===""||val==null?null:+val;
   saveAll();
-  renderProfile();
+  try{ renderCardioZoneSettings(); }catch(_){}
 }
-function renderProfile(){
-  const p=S.settings.profile||{};
-  const el=document.getElementById("prof-section");
-  if(!el) return;
-  // Viimeisin paino
-  const latestEntry=Object.values(S.entries).filter(e=>e.weight!=null).sort((a,b)=>b.date.localeCompare(a.date))[0];
-  const latestW=latestEntry?.weight;
-  const latestDate=latestEntry?.date;
-  const bmiNow=calcBMI(latestW,p.height);
-  const bmiCatNow=bmiCategory(bmiNow);
-  const maxHR = getMaxHR();
-  el.innerHTML=`
-    <div style="display:flex;gap:10px;margin-bottom:10px">
-      <div style="flex:1">
-        <div class="lbl-small">Pituus</div>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input type="text" inputmode="numeric" value="${p.height||''}" placeholder="–"
-            onchange="setProfile('height',this.value)"
-            style="flex:1;height:44px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font-size:15px;text-align:center;outline:none;width:100%">
-          <span style="color:var(--dim);font-size:11px">cm</span>
-        </div>
-      </div>
-      <div style="flex:1">
-        <div class="lbl-small">Paino nyt</div>
-        <div style="height:44px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;display:flex;align-items:center;justify-content:center">
-          ${latestW!=null
-            ? `<span style="color:var(--orange);font-size:15px;font-weight:700">${latestW} kg</span>`
-            : `<span style="color:var(--dim);font-size:13px">—</span>`}
-        </div>
-        <div style="font-size:10px;color:var(--dim);margin-top:3px;text-align:center">päivittyy kirjausten mukaan</div>
-      </div>
-    </div>
-    <div style="display:flex;gap:10px;margin-bottom:10px">
-      <div style="flex:1">
-        <div class="lbl-small">Ikä</div>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input type="text" inputmode="numeric" value="${p.age||''}" placeholder="—"
-            onchange="setProfile('age',this.value)"
-            style="flex:1;height:44px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font-size:15px;text-align:center;outline:none;width:100%">
-          <span style="color:var(--dim);font-size:11px">v</span>
-        </div>
-      </div>
-      <div style="flex:1">
-        <div class="lbl-small">Max syke</div>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input type="text" inputmode="numeric" value="${p.maxHR||''}" placeholder="${getCalcMaxHR()||'—'}"
-            onchange="setProfile('maxHR',this.value)"
-            style="flex:1;height:44px;background:var(--surf2);border:1.5px solid var(--bord);border-radius:12px;color:var(--text);font-size:15px;text-align:center;outline:none;width:100%">
-          <span style="color:var(--dim);font-size:11px">bpm</span>
-        </div>
-        ${!p.maxHR&&getCalcMaxHR()?`<div style="font-size:10px;color:var(--dim);margin-top:3px">Laskennallinen: 220−${p.age}=${getCalcMaxHR()}</div>`:""}
-      </div>
-    </div>
-
-  `;
-}
+// v2.18.242: renderProfile poistettu (Profiili-osio); pituus ja kaava: measProfHTML, ikä ja maksimisyke: renderCardioZoneSettings
 
 // ═══ KAUDET ═════════════════════════════════════════════════════
 const SEASON_COLORS=["#f87171","#E0B830","#fbbf24","#4ade80","#60a5fa","#a78bfa","#f472b6"];
@@ -8065,7 +8033,6 @@ function renderSettingsToggles(){
     if(show){ if(el) el.style.display=""; renderSettingsToggle("meds","Lääkkeet"+(nm?` · ${nm} ${nm===1?"lääke":"lääkettä"}`:" · ei lisätty"),"pill"); }
     else { if(el){ el.style.display="none"; el.innerHTML=""; } const c=document.getElementById("stgl-content-meds"); if(c) c.style.display="none"; } }
   renderSettingsToggle("training","Treenit, cardio ja kaudet","dumbbell");
-  renderSettingsToggle("profile","Profiili","user");
   renderSettingsToggle("technical","Muut asetukset","sliders");
   renderSettingsToggle("changelog","Mitä uutta","sparkle");
   renderChangelog();
@@ -8371,29 +8338,14 @@ function setGender(val){
     applyTrackingVisibility();
   }
   saveAll();
-  renderGenderSection();
   renderTrackingSection();
-}
-function renderGenderSection(){
-  const el=document.getElementById("gender-section"); if(!el) return;
-  const g=S.settings.gender;
-  const opts=[{v:null,l:"En halua kertoa"},{v:"male",l:"Mies"},{v:"female",l:"Nainen"},{v:"other",l:"Muu"}];
-  el.innerHTML=`<div style="margin-top:14px">
-    <div class="lbl-small">Sukupuoli</div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px">
-      ${opts.map(o=>`<button onclick="setGender(${o.v===null?'null':"'"+o.v+"'"})"
-        style="height:36px;padding:0 14px;border-radius:8px;border:1.5px solid ${g===o.v?"var(--orange)":"var(--bord)"};
-          background:${g===o.v?"rgba(249,115,22,.12)":"var(--surf2)"};
-          color:${g===o.v?"var(--orange)":"var(--dim)"};font-size:13px;font-weight:${g===o.v?700:400}">${o.l}</button>`).join("")}
-    </div>
-    <div style="font-size:11px;color:var(--dim);line-height:1.5">Vaikuttaa Navy-rasvaprosentin ja FFMI:n laskentakaavaan. Mitä seuraat -kohdasta valitset erikseen mitä kirjaat.</div>
-  </div>`;
 }
 
 // v2.18.111: pilotin Mitä uutta = vain käyttäjälle merkittävät muutokset päivittäin ryhmiteltynä (ei versioita, ei korjauslokia).
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"3.12.2026", items:[
+    "Pituus ja laskentakaava ovat nyt Mitat-sivun alareunassa, missä niitä käytetään. Ikä ja maksimisyke löytyvät Asetuksista kohdasta Treenit, cardio ja kaudet → Cardio-vyöhykkeet. Erillistä Profiili-osiota ei enää ole, ja aiemmin annetut tiedot säilyvät.",
     "Treenissä täytettävä sarja erottuu nyt selvästi: rivi on muita korkeampi, luvut ovat isoimmat ja kuittausnappi korostettu. Kun kuittaat sarjan, seuraava rivi kasvaa ja siirtyy vuoroon. Voit myös napauttaa mitä tahansa tekemätöntä riviä, niin siitä tulee täytettävä.",
     "Treenin − / + -napit osuvat helpommin, ja Treeni-sivu on siistimpi: varmuuskopiomuistutus näkyy vain yhdessä paikassa eikä samaa Aloita-nappia ole kahdesti.",
     "Mitat-sivu kysyy pituutta ja sukupuolta vasta, kun mitoista voi laskea rasvaprosenttiarvion (vyötärö ja kaula).",
@@ -8629,8 +8581,6 @@ function renderAsetukset(){
   renderSafetyRow();
   try{ renderHapticsSection(); }catch(_){}
   renderSyncUI();
-  renderProfile();
-  renderGenderSection();
   renderSettingsToggles();
   try{ renderPhotoBackupRow(); }catch(_){}
   if(SETTINGS_TOGGLES.tracking){
@@ -10089,7 +10039,7 @@ function trCardioHTML(){
           {key:"korkea",lbl:"Korkea aerobinen",col:"#C8B400",bg:"rgba(200,180,0,0.15)"},
           {key:"anaer", lbl:"Anaerobinen",      col:"#E07B00",bg:"rgba(224,123,0,0.15)"},
         ];
-        if(!zones) return `<div style="font-size:11px;color:var(--dim);margin-bottom:8px">Aseta ikä tai max syke profiiliin → vyöhykkeet lasketaan automaattisesti</div>`;
+        if(!zones) return `<div style="font-size:11px;color:var(--dim);margin-bottom:8px">Anna ikä tai maksimisyke (Asetukset → Treenit, cardio ja kaudet → Cardio-vyöhykkeet), niin vyöhykkeet lasketaan automaattisesti.</div>`;
         const btns=zList.map(z=>{
           const lo=zones[z.key]?.lo;
           const hi=zones[z.key]?.hi;

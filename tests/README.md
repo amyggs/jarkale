@@ -20,6 +20,7 @@ tests/run.sh test-gym.js
 | `test-gymonly.js` | Pelkkää treeniä kirjaavan polku: Trendit, Mitat piilossa, ensimmäinen yhteenveto, tuonnin nimi ja Tallenna-nappi, viikkorivin selite |
 | `test-effort.js` | Valinnainen koetun rasittavuuden kirjaus (RIR/RPE): asetus, valinta kuitatun sarjan alla, tallennus RPE:nä, yhteenveto, edellinen kerta, jako |
 | `test-gymsettings.js` | Treeniasetukset Treeni-välilehdellä, pääasetuksissa vain pääkytkin, takaisin-ele, kapea näyttö |
+| `test-settings.js` | Asetusten osioiden järjestys ja otsikot, ei Profiili-osiota (ikä ja maksimisyke Cardio-vyöhykkeissä, pituus ja laskentakaava Mitat-sivulla), Mitat-sivun puuttuvien laskentatietojen kortti |
 | `test-backup.js` | Varmuuskopiomuistutus Treeni-kodissa (ehdot, sulkeminen) ja napin siirtymä Asetusten Drive-osioon (ei suoraa latausta); Kirjaa-muistutus |
 | `test-setrow.js` | Toistojen − / + aktiivisella sarjalla (lähtö harmaasta ehdotuksesta), mahtuminen 360/412 px, pienennetyn liikerivin rivitys (nimi ei katkea kesken sanan), täytettävän rivin luku isoin ja mahtuu (tekstikoot Normaali ja Järkäle, 360/412 px, 80 ja 103,75 × 100), aktiivinen rivi korkeampi, kuittaus siirtää ja kasvattaa seuraavan, napautus aktivoi tekemättömän rivin ja pitää näppäimistön kentässä, kuitattu rivi ei aktivoidu |
 | `test-swap.js` | Vaihda liike kesken treenin: vanhan liikkeen tavoitepaino ja kirjoitetut kilot tyhjenevät, tehdyt sarjat säilyvät, ehdotus uuden liikkeen historiasta |
