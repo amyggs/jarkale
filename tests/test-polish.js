@@ -19,10 +19,10 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   ok(!(await shown('#nav'))&&!(await shown('#date-nav')),'aloituksessa ei alapalkkia eikä päivämäärää');
   await p.locator('.su-choice',{hasText:'Seurata kehoa'}).click(); await p.waitForTimeout(250);
   const on=await p.evaluate(()=>Object.entries(S.settings.tracking).filter(([k,v])=>v===true).map(([k])=>k).sort().join(','));
-  ok(on==='motivation,recovery,sleep,weight','perusvalinnat valmiina: '+on);
+  ok(on==='body,injury,motivation,recovery,sleep,weight','perusvalinnat valmiina: '+on);
   ok(!(await p.locator('.su-all').count())&&!/Valitse kaikki ja aloita/.test(await p.locator('#setup-screen').innerText()),'"Valitse kaikki ja aloita" poistettu');
   const go=await p.evaluate(()=>{ const r=document.querySelector('.su-go').getBoundingClientRect(); return {bot:r.bottom,h:innerHeight,txt:document.querySelector('.su-go').textContent}; });
-  ok(go.bot<=go.h&&/Aloita näillä · 4 valittu/.test(go.txt),'Aloita-nappi näkyy ilman vieritystä ('+Math.round(go.bot)+' ≤ '+go.h+'): '+go.txt);
+  ok(go.bot<=go.h&&/Aloita näillä · 6 valittu/.test(go.txt),'Aloita-nappi näkyy ilman vieritystä ('+Math.round(go.bot)+' ≤ '+go.h+'): '+go.txt);
   await p.locator('.su-go').click(); await p.waitForTimeout(400);
   ok(await shown('#nav')&&await shown('#date-nav'),'aloituksen jälkeen alapalkki ja päivämäärä palaavat');
   ok(!(await shown('#first-backup')),'v2.18.179: heti aloituksen jälkeen ei varmuuskopiokehotetta (ei vielä mitään tallennettavaa)');
@@ -87,6 +87,16 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const tt=await p.evaluate(()=>{ const t=document.getElementById('saved-toast').getBoundingClientRect(), h=document.getElementById('header').getBoundingClientRect(); return {tb:t.bottom,hb:h.bottom}; });
   ok(tt.tb<=tt.hb+1,'ilmoitus pysyy yläpalkin korkeudella ('+Math.round(tt.tb)+' ≤ '+Math.round(tt.hb)+')');
 
+  // v2.18.243: kivut näkyvät Kirjaa-näkymässä suoraan, eivät lisäseurantojen takana
+  console.log('\nKivut näkyvissä (v2.18.243)');
+  await fresh(); await p.locator('.su-choice',{hasText:'Seurata kehoa'}).click(); await p.waitForTimeout(250);
+  await p.locator('.su-go').click(); await p.waitForTimeout(400);
+  await p.evaluate(()=>{ if(typeof setTab==='function') setTab('log'); });
+  await p.waitForTimeout(300);
+  const inj=await p.evaluate(()=>{ const w=document.getElementById('track-injury-wrap'), ef=document.getElementById('extra-fields'), et=document.getElementById('extra-toggle');
+    const vis=e=>!!e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none';
+    return {vis:vis(w)&&!!document.querySelector('#injury-selector select, #injury-selector button'), inExtra:!!ef&&ef.contains(w), tog:vis(et)}; });
+  ok(inj.vis&&!inj.inExtra&&!inj.tog,'kivut näkyvät suoraan, lisäseurantanappia ei tarvita: '+JSON.stringify(inj));
   ok(errs.length===0,'ei sivuvirheitä '+(errs.join(' | ')||''));
   await b.close();
   console.log(`\n${pass}/${pass+fail} läpi`);

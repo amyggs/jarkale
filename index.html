@@ -2337,6 +2337,12 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
       <!-- Julkaisu 1: päivän poikkeamat (renderDayFactors). Ei vaadi napautusta tavallisena päivänä. -->
       <div id="day-factors" style="display:none;margin-bottom:12px"></div>
 
+      <!-- v2.18.243: kivut näkyvissä (ydintä), ei lisäseurantojen takana -->
+      <div id="track-injury-wrap"><div style="margin-bottom:12px">
+          <div class="lbl-small" style="margin-bottom:6px">Kivut</div>
+          <div id="injury-selector"></div>
+        </div></div>
+
       <button id="extra-toggle" onclick="toggleExtra()" style="width:100%;height:42px;margin-bottom:14px;border-radius:12px;border:1.5px solid var(--bord);background:transparent;color:var(--dim);font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px">
         <span id="extra-arrow">▾</span>
         <span id="extra-label">Näytä lisäseurannat</span>
@@ -2349,11 +2355,8 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
         <div id="group-training-hdr" style="color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">Treeni ja kuormitus</div>
         <div id="training-section" style="margin-bottom:14px"></div>
 
-        <!-- Ryhmä: Kivut ja terveysseurannat -->
-        <div id="group-health-hdr" style="color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin:4px 0 8px">Kivut ja terveysseurannat</div>
-        <div id="track-injury-wrap"><div style="margin-bottom:12px">
-          <div id="injury-selector"></div>
-        </div></div>
+        <!-- Ryhmä: Terveysseurannat -->
+        <div id="group-health-hdr" style="color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin:4px 0 8px">Terveysseurannat</div>
         <div id="blood-sugar-section"></div>
 
         <!-- BP -->
@@ -2563,7 +2566,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.242</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.243</span>
       </div>
     </div>
   </div>
@@ -2628,6 +2631,11 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.243", d:"joulukuu 2026", items:[
+    "Kivut näkyvät Kirjaa-sivulla suoraan päivän poikkeamien alla, eivät enää Näytä lisäseurannat -napin takana. Lisäseurannat-nappi näkyy vain, jos sen takana on muuta (verenpaine, leposyke, HRV ym.).",
+    "Uuden käyttäjän oletusvalinnat (kehon seuranta tai molemmat): paino, uni, palautuminen, vire, kivut sekä kehon mitat. Kivut ja mitat ovat Järkäleen oma arvo, jota kello ei mittaa.",
+    "Testit: test-polish tarkistaa uudet oletukset ja sen, että kivut näkyvät ilman lisäseurantoja."
+  ]},
   {v:"2.18.242", d:"joulukuu 2026", items:[
     "Profiili-osio poistettu Asetuksista: pituus ja laskentakaava (mies/nainen) ovat Mitat-sivun alareunassa (Laskennan tiedot, measProfHTML; ikä siellä vain ihopoimujen kanssa), ikä ja maksimisyke Asetukset → Treenit, cardio ja kaudet → Cardio-vyöhykkeet. Tiedot samassa paikassa kuin ennen (S.settings.profile, S.settings.gender): synkronointi, CSV- ja PT-vienti ennallaan. Sukupuolivalinnat Muu ja En halua kertoa poistuivat näkyvistä: tieto vaikuttaa vain laskentakaavaan ja kuukautisseurannan oletukseen. Ruutukohtaiset tekstit päivitetty. Testi: test-settings.js."
   ]},
@@ -4369,7 +4377,7 @@ function applyTrackingVisibility(){
     if(ea) ea.style.gridColumn=solo&&trk(a)?"1 / -1":"";
     if(eb) eb.style.gridColumn=solo&&trk(b)?"1 / -1":"";
   });
-  const extraKeys=['training','cardio','injury','bp','bloodSugar','migraine','menstrual','medications','notes'];
+  const extraKeys=['training','cardio','bp','bloodSugar','migraine','menstrual','medications','notes'];
   const hasExtra=extraKeys.some(k=>trk(k));
   const tog=document.getElementById("extra-toggle");
   if(tog) tog.style.display=hasExtra?"flex":"none";
@@ -4382,7 +4390,7 @@ function applyTrackingVisibility(){
   const hasTrainingExtras=trk("training")||trk("cardio");
   const trainHdr=document.getElementById("group-training-hdr");
   if(trainHdr) trainHdr.style.display=hasTrainingExtras?"":"none";
-  const hasHealthExtras=trk("injury")||trk("bp")||trk("bloodSugar")||trk("migraine")||trk("menstrual");
+  const hasHealthExtras=trk("bp")||trk("bloodSugar")||trk("migraine")||trk("menstrual");
   const healthHdr=document.getElementById("group-health-hdr");
   if(healthHdr) healthHdr.style.display=hasHealthExtras?"":"none";
   renderReadiness(); // hoitaa oman näkyvyytensä (Vaihe 6/7)
@@ -4400,7 +4408,8 @@ function setupPick(mode){
   // v2.18.102: kehonseurannan perusvalinnat valmiiksi; muut lisätään tarvittaessa (ennen: 16 kytkintä, kaikki pois)
   if(!S.settings.tracking) S.settings.tracking={};
   const t=S.settings.tracking;
-  if(!Object.values(t).some(v=>v===true)) ["weight","sleep","recovery","motivation"].forEach(k=>{ t[k]=true; });
+  // v2.18.243: oletuksiin myös kivut ja mitat (Järkäleen oma arvo: mitä kello ei mittaa)
+  if(!Object.values(t).some(v=>v===true)) ["weight","sleep","recovery","motivation","injury","body"].forEach(k=>{ t[k]=true; });
   renderSetupScreen();
 }
 function renderSetupScreen(){
@@ -5423,7 +5432,6 @@ function renderLog() {
     document.getElementById("inp-notes").value=S.notes||"";
     if(trk("training")||trk("cardio")) renderTrainingSection();
     else {const ts=document.getElementById("training-section");if(ts)ts.innerHTML="";}
-    renderInjurySelector();
     renderBloodSugarSection();
     renderMenstrualSection();
     renderMigraineSection();
@@ -5433,6 +5441,7 @@ function renderLog() {
     if(bpDiaEl) bpDiaEl.value=S.bp_dia??'';
   }
 
+  if(trk("injury")) renderInjurySelector(); // v2.18.243: aina näkyvissä
   renderLogGymCard();
   updateSaveBtn(ds, dow);
 }
@@ -8345,6 +8354,7 @@ function setGender(val){
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"3.12.2026", items:[
+    "Kivut-kohta näkyy nyt Kirjaa-sivulla suoraan, eikä sitä tarvitse enää etsiä Näytä lisäseurannat -napin takaa.",
     "Pituus ja laskentakaava ovat nyt Mitat-sivun alareunassa, missä niitä käytetään. Ikä ja maksimisyke löytyvät Asetuksista kohdasta Treenit, cardio ja kaudet → Cardio-vyöhykkeet. Erillistä Profiili-osiota ei enää ole, ja aiemmin annetut tiedot säilyvät.",
     "Treenissä täytettävä sarja erottuu nyt selvästi: rivi on muita korkeampi, luvut ovat isoimmat ja kuittausnappi korostettu. Kun kuittaat sarjan, seuraava rivi kasvaa ja siirtyy vuoroon. Voit myös napauttaa mitä tahansa tekemätöntä riviä, niin siitä tulee täytettävä.",
     "Treenin − / + -napit osuvat helpommin, ja Treeni-sivu on siistimpi: varmuuskopiomuistutus näkyy vain yhdessä paikassa eikä samaa Aloita-nappia ole kahdesti.",
