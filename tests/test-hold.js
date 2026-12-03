@@ -1,4 +1,4 @@
-// Järkäle Tracking v2.18.148 – Kirjaa-näkymän −/+ pohjassa: arvo juoksee; askeleet 100 välein
+// Järkäle Tracking v2.18.148 – Kirjaa-näkymän −/+ pohjassa: arvo juoksee; askeleet 100 välein. v2.18.247: myös treenin kilot ja toistot
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const URL='http://localhost:8765/index.html';
@@ -46,6 +46,25 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   await plus.click(); ok(await val()===8000,'tyhjä kenttä + → 8 000 (ei 100): '+await val());
   await plus.click(); ok(await val()===8100,'siitä eteenpäin 100 kerrallaan: '+await val());
   await p.evaluate(()=>{ S.steps=null; renderSteppers(); }); await minus.click(); ok(await val()===8000,'tyhjä kenttä − → sama lähtöarvo');
+  // v2.18.247: treenin kilo- ja toistonapit: pohjassa arvo juoksee, tallennus irrotettaessa
+  console.log('\nTreenin − / + pohjassa');
+  await p.evaluate(()=>{ S.settings.gym={enabled:true}; saveAll(); const pr=newProgram('T'); pr.days[0].exercises.push(newEx({name:'Jalkaprässi',sets:3})); touchProg(pr);
+    startSession(pr.id,pr.days[0].id); setTab('treeni'); }); await p.waitForTimeout(400);
+  const kgPlus=p.locator('[data-set="0-0"] .kgw .kgb').nth(1); await kgPlus.scrollIntoViewIfNeeded();
+  const kgv=()=>p.evaluate(()=>gSession(G.activeId).exercises[0].sets[0].kg);
+  const stored=()=>p.evaluate(()=>{ const g=JSON.parse(localStorage.getItem(GYM_KEY)); return g.sessions.find(x=>x.id===g.activeId).exercises[0].sets[0].kg; });
+  await kgPlus.click(); const k1=await kgv(); ok(k1===await p.evaluate(()=>kgStep()),'napautus: yksi askel ('+k1+')');
+  const kb=await kgPlus.boundingBox();
+  await p.mouse.move(kb.x+kb.width/2,kb.y+kb.height/2); await p.mouse.down(); await p.waitForTimeout(1600);
+  const kmid=await kgv(); await p.mouse.up(); await p.waitForTimeout(150); const kafter=await kgv();
+  ok(kmid>=k1+10*(await p.evaluate(()=>kgStep())),'kilot juoksevat pohjassa (1,6 s: '+k1+' → '+kmid+')');
+  ok(kafter===kmid,'irrotuksen jälkeen ei ylimääräistä askelta ('+kmid+' → '+kafter+')');
+  ok(await stored()===kafter,'pidon tulos tallentuu irrotettaessa: '+await stored());
+  await kgPlus.click(); ok(await kgv()===Math.round((kafter+await p.evaluate(()=>kgStep()))*100)/100,'tavallinen napautus toimii pidon jälkeen');
+  const rp=p.locator('[data-set="0-0"] .rpw .kgb').nth(1); const rb=await rp.boundingBox();
+  await p.mouse.move(rb.x+rb.width/2,rb.y+rb.height/2); await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up(); await p.waitForTimeout(150);
+  const reps=await p.evaluate(()=>gSession(G.activeId).exercises[0].sets[0].reps); ok(reps>=6,'toistot juoksevat pohjassa: '+reps);
+  ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.kgb')).userSelect)==='none','pitkä painallus ei valitse tekstiä (treeni)');
   ok(errs.length===0,'ei sivuvirheitä '+(errs.join(' | ')||''));
   await b.close();
   console.log(`\n${pass}/${pass+fail} läpi`);
