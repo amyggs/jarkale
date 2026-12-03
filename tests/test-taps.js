@@ -1,4 +1,4 @@
-// Järkäle Tracking v2.18.142 – napautusmittari: tavallinen treeni oikeilla napautuksilla (periaate: nopeampi kuin
+// Järkäle Tracking v2.18.142 (v2.18.238: aloitus korttien kanssa) – napautusmittari: tavallinen treeni oikeilla napautuksilla (periaate: nopeampi kuin
 // muistiinpanot, Strong, Hevy ja SmartReps). Jokainen click() lasketaan; testi kaatuu, jos perustilanne vaatii enemmän napautuksia.
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
@@ -50,6 +50,17 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const total=taps;
   ok(total===17,`koko treeni (3 liikettä × 3 sarjaa, yksi painonnosto, yksi toistonlisäys, yksi korjaus): ${total} napautusta`);
   console.log(`  (tavallinen treeni ilman muutoksia: 1 + sarjat + 2 napautusta)`);
+
+  // v2.18.238: ilmoituskortit (varmuuskopio, kuukauden jako, uutiset) eivät saa työntää aloitusta näkymän alle
+  console.log('\nAloitus korttien kanssa');
+  await p.evaluate(()=>{ localStorage.removeItem('lastExport'); GU.bkHide=false; GU.mode='home'; renderGym(); document.getElementById('view-treeni').scrollTop=0; scrollTo(0,0); });
+  await p.waitForTimeout(250);
+  const q=await p.evaluate(()=>{ const go=document.querySelector('#view-treeni .tr-quick .tr-go'), card=document.querySelector('#view-treeni .fb-card');
+    const nav=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&x.textContent.trim()==='Kirjaa'); const lim=nav?nav.getBoundingClientRect().top:innerHeight;
+    const r=go&&go.getBoundingClientRect(); return {card:!!(card&&card.offsetParent),go:!!r,visible:!!r&&r.top>=0&&r.bottom<=lim,above:!!(r&&card)&&r.bottom<=card.getBoundingClientRect().top}; });
+  ok(q.card&&q.go&&q.visible&&q.above,'varmuuskopiokortti näkyvissä, Aloita silti korttien yläpuolella ilman vieritystä '+JSON.stringify(q));
+  t0=taps; await tap(p.locator('#view-treeni .tr-quick .tr-go'));
+  ok(taps-t0===1&&await p.evaluate(()=>!!activeSession()&&GU.mode==='session'),'korttien kanssakin treeni alkaa 1 napautuksella');
 
   ok(errs.length===0,'ei sivuvirheitä '+(errs.join(' | ')||''));
   await b.close();
