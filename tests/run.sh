@@ -20,12 +20,12 @@ FAIL=0; SUMMARY=""
 for t in "${TESTS[@]}"; do
   if [ "$t" = test-news.js ] && [ ! -f "$TMP/new/jarkale-pilotti/index.html" ]; then echo "$t: ohitettu (ei ../jarkale-pilotti)"; continue; fi
   OUT=$(node "tests/$t" 2>&1); [ -n "${DEBUG:-}" ] && echo "$OUT" | tail -15; RES=$(echo "$OUT" | grep -E "läpi$" | tail -1)
-  echo "$t: ${RES:-KAATUI}"; echo "$OUT" | grep "✗"
+  echo "$t: ${RES:-KAATUI}"; echo "$OUT" | grep -E "✗|^      " # sisennetyt rivit: epäonnistumisen yksityiskohdat
   if echo "$OUT" | grep -q "✗" || [ -z "$RES" ]; then
     FAIL=1
     # GitHub Actions: epäonnistunut testi huomautukseksi (näkyy myös rajapinnasta, toisin kuin loki)
     if [ -n "${GITHUB_ACTIONS:-}" ]; then
-      MSG=$( { echo "$OUT" | grep "✗" || echo "$OUT" | tail -5; } | head -8 | tr '\n' ' ' | sed 's/%/%25/g')
+      MSG=$( { echo "$OUT" | grep -E "✗|^      " || echo "$OUT" | tail -5; } | head -12 | tr '\n' ' ' | sed 's/%/%25/g')
       echo "::error title=$t ${RES:-KAATUI}::$MSG"
     fi
   fi

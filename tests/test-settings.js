@@ -45,7 +45,7 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const dl=await label('data');
   ok(/Drive käytössä/.test(dl)||!(await p.evaluate(()=>syncState().enabled)),'Drive päällä näkyy otsikossa: '+dl);
   await p.evaluate(()=>{ SETTINGS_TOGGLES.training=true; renderAsetukset(); }); await p.waitForTimeout(100);
-  ok(/Treeni → Asetukset/.test(await p.locator('#gym-settings').innerText()),'treeniosio ohjaa Treeni → Asetukset');
+  ok(/Treeni → Treeniasetukset/.test(await p.locator('#gym-settings').innerText()),'treeniosio ohjaa Treeni → Treeniasetukset');
 
   console.log('\nTreenin asetukset');
   await p.evaluate(()=>openGymSettings()); await p.waitForTimeout(200);

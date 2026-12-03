@@ -772,6 +772,8 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 .tr-hero-row>div:first-child{flex:1 1 min-content!important;}
 .tr-h1{font:800 20px/1.15 Manrope,system-ui,sans-serif;color:var(--text);letter-spacing:-.01em;overflow-wrap:break-word;}
 .tr-h2{font:600 12px Manrope,system-ui,sans-serif;color:var(--dim);margin-top:3px;}
+/* v2.18.239: Treeni-kodin alarivi yhdellä rivillä; jos napit eivät mahdu viereen, ne siirtyvät alle (ei kolmen rivin kapeaa saraketta) */
+.tr-h2.nw{white-space:nowrap;}
 .tr-pill{border:none;border-radius:999px;background:var(--surf2);color:var(--text);font:700 13px Manrope,system-ui,sans-serif;padding:0 16px;min-height:40px;white-space:nowrap;flex-shrink:0;}
 /* v2.18.128 treenipäivän esikatselu listassa */
 .tr-row .chev{transition:transform .15s;} .tr-row .chev.open{transform:rotate(90deg);}
@@ -860,8 +862,8 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 .g-sum-list .v{flex:1 1 auto;max-width:100%;color:var(--dim);text-align:right;}
 .g-sum-list .sk{color:var(--dim);}
 .g-dir{display:inline-block;min-width:18px;text-align:center;font-weight:800;color:var(--text);}
-.g-dir.up{color:var(--green);}
-.g-dir.down{color:var(--red);}
+.g-dir.up{color:var(--text);}
+.g-dir.down{color:var(--dim);} /* v2.18.239: ei punaista/vihreää: lasku voi olla kevennys, ei heikentymistä */
 .g-sum-foot{font:500 12px/1.4 Manrope,system-ui,sans-serif;color:var(--dim);margin-top:8px;}
 .tr-start .tr-start-n{font-size:15px;color:var(--text);margin-bottom:8px;}
 .tr-start .tr-start-n b{font-size:26px;font-weight:800;}
@@ -906,7 +908,7 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 .tr-row .chev{color:var(--dim);font-size:20px;}
 .g-trend{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:800 16px Manrope,system-ui,sans-serif;flex-shrink:0;background:var(--surf2);color:var(--dim);}
 .g-trend.up{background:var(--hi,var(--seg-on));color:var(--hi-ink,var(--on-accent));}
-.g-trend.down{background:transparent;box-shadow:inset 0 0 0 1.5px var(--red);color:var(--red);}
+.g-trend.down{background:transparent;box-shadow:inset 0 0 0 1.5px var(--bord);color:var(--dim);}
 .g-stall{color:var(--text);font-weight:700;}
 .tr-tag{display:inline-block;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--hi,var(--seg-on));color:var(--hi-ink,var(--on-accent));border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px;}
 .tr-go{border:none;border-radius:12px;background:var(--seg-on);color:var(--on-accent);font:700 14px Manrope,system-ui,sans-serif;padding:0 16px;min-height:42px;flex-shrink:0;}
@@ -2200,7 +2202,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
       <div id="week-recap" style="display:none"></div>
         <div id="news-card" style="display:none"></div>
         <div id="sync-bar" style="display:none"></div>
-        <div id="first-backup" style="display:none"></div>
+        <div id="data-warn" style="display:none"></div>
       <div id="body-only-note" class="card" style="display:none"></div>
 
       <!-- Setup-näkymä uudelle käyttäjälle -->
@@ -2383,6 +2385,9 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
         <span style="color:var(--purple);font-size:11px;font-weight:600">→</span>
       </div>
 
+      <!-- v2.18.239: ensimmäinen varmuuskopiokehote päivän kirjausten alla (ei työnnä aamupainoa alas); varoitukset (#data-warn) ylhäällä -->
+      <div id="first-backup" style="display:none"></div>
+
       <div id="backup-reminder" style="display:none;margin-bottom:10px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.22);border-radius:12px;padding:7px 12px;align-items:center;justify-content:space-between;cursor:pointer" onclick="goBackup()">
         <div style="display:flex;align-items:center;gap:7px;min-width:0">
           <span style="color:var(--yellow);font-size:13px;font-weight:600;white-space:nowrap"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5h12.3l2.7 2.7v11.8a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/><path d="M8 4.5v4h7v-4M7.8 20v-5.5h8.4V20"/></svg> Tee varmuuskopio</span>
@@ -2541,7 +2546,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.238</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.239</span>
       </div>
     </div>
   </div>
@@ -2606,6 +2611,12 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.239", d:"joulukuu 2026", items:[
+    "Kirjaa: ensimmäinen varmuuskopiokehote siirtyi päivän kirjausten (paino, uni, vointi) alle, ettei se työnnä aamupainoa näkymän alle. Selaimen ja iPhonen tietovaroitukset (#data-warn) pysyvät ylhäällä, koska ne koskevat sitä, minne tiedot tallentuvat.",
+    "Treenin yhteenvedon ja liikelistan nuolet ovat neutraaleja eivätkä punaisia tai vihreitä: lasku voi olla suunniteltu kevennys. Sama periaate kuin Trendeissä.",
+    "Treeni-sivun Asetukset-nappi on nyt Treeniasetukset, ettei se sekoitu alapalkin Asetuksiin.",
+    "Liikkeen kehityskäyrän pistetunnisteet eivät enää mene päällekkäin (esim. 28,75×11 luettiin 28,75×1,1). Tunniste siirtyy pisteen alle tai jää pois, jos tilaa ei ole. Testi: test-chartrange.js."
+  ]},
   {v:"2.18.238", d:"joulukuu 2026", items:[
     "Treeni-koti: kun ilmoituskortteja (uutiset, kuukauden jako, varmuuskopiomuistutus) on näkyvissä, niiden yläpuolella on yksi Seuraavana kierrossa -rivi Aloita-napilla (sama kuin Kirjaa-näkymässä). Ennen kortit työnsivät seuraavan treenin 360 px näytöllä näkymän alle, ja aloitus vaati vierityksen. Ilman kortteja ei muutosta (päivälista on jo ylimpänä). Kortit pysyvät paikallaan (varmuuskopio menee nopeuden edelle). test-taps.js: Aloita näkyy korttien yläpuolella ilman vieritystä ja treeni alkaa 1 napautuksella varmuuskopiokortin ollessa näkyvissä."
   ]},
@@ -8353,6 +8364,9 @@ function renderGenderSection(){
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"3.12.2026", items:[
+    "Kirjaa-sivulla aamupaino, uni ja vointi ovat nyt ylimpänä. Varmuuskopiomuistutus on niiden alla.",
+    "Liikkeen kehityskäyrän luvut eivät enää mene päällekkäin, joten esimerkiksi 28,75 × 11 on taas luettavissa.",
+    "Treenin yhteenvedon nuolet eivät ole enää punaisia: lasku voi olla tarkoituksellinen kevennys. Treeni-sivun Asetukset-nappi on nyt Treeniasetukset.",
     "Seuraava treeni näkyy Treeni-sivulla aina ylimpänä Aloita-napin kanssa, myös silloin kun sivulla on muistutuksia (esim. varmuuskopio tai kuukauden jako). Ennen ne saattoivat työntää aloituksen alemmas, jolloin piti ensin vierittää."
   ]},
   {d:"2.12.2026", items:[
@@ -11846,7 +11860,7 @@ function renderGymSettings(){
   const el=document.getElementById("gym-settings");
   if(el){
     let h=gSetRow(c.enabled,`setGymEnabled(${!c.enabled})`,"Saliohjelmat ja treeniseuranta","Omat ohjelmat, sarjakirjaus ja taukoajastin. Tuo Treeni-välilehden.");
-    if(c.enabled) h+=`<div style="font-size:12px;color:var(--dim);margin-top:6px">Ajastin, ääni, värinä, näyttö, painon askel ja koettu rasittavuus (RIR/RPE) ovat Treeni-välilehden omissa asetuksissa (Treeni → Asetukset).</div>`;
+    if(c.enabled) h+=`<div style="font-size:12px;color:var(--dim);margin-top:6px">Ajastin, ääni, värinä, näyttö, painon askel ja koettu rasittavuus (RIR/RPE) ovat Treeni-välilehden omissa asetuksissa (Treeni → Treeniasetukset).</div>`;
     else if(G.programs.length||G.sessions.length) h+=`<div style="font-size:12px;color:var(--dim);margin-top:6px">Ohjelmat ja treenihistoria säilyvät, vaikka ominaisuus on pois päältä.</div>`;
     el.innerHTML=h;
   }
@@ -11941,8 +11955,8 @@ function gymHomeHTML(){
   h+=`<div class="tr-h1">${multiP?"Treeni":p?esc(p.name):"Treeni"}</div>`;
   // v2.18.78: yhdellä ohjelmalla Ohjelmat-osio piilossa; ohjelmalista avautuu otsikon alta
   const progSingle=!!p&&active.length<=1&&!archived.length;
-  h+=`<div class="tr-h2">${multiP?`${active.length} ohjelmaa · ${active.reduce((n,x)=>n+x.days.length,0)} treenipäivää`:p?`${p.days.length} treenipäivää`:"Ei vielä ohjelmaa"}${progSingle?` · <button class="tr-proglink" aria-expanded="${!!GU.progOpen}" onclick="GU.progOpen=!GU.progOpen;GU.newOpen=!!GU.progOpen&&GU.newOpen;renderGym()">Ohjelmat ${GU.progOpen?"▾":"▸"}</button>`:""}</div></div>`;
-  h+=`<div style="display:flex;gap:8px;flex-shrink:0">${p&&!multiP?`<button class="tr-pill" onclick="gOpenEdit('${p.id}',false)">Muokkaa</button>`:""}<button class="tr-pill" onclick="openGymSettings()">Asetukset</button></div>`;
+  h+=`<div class="tr-h2 nw">${multiP?`${active.length} ohjelmaa · ${active.reduce((n,x)=>n+x.days.length,0)} treenipäivää`:p?`${p.days.length} treenipäivää`:"Ei vielä ohjelmaa"}${progSingle?` · <button class="tr-proglink" aria-expanded="${!!GU.progOpen}" onclick="GU.progOpen=!GU.progOpen;GU.newOpen=!!GU.progOpen&&GU.newOpen;renderGym()">Ohjelmat ${GU.progOpen?"▾":"▸"}</button>`:""}</div></div>`;
+  h+=`<div style="display:flex;gap:8px;flex-shrink:0">${p&&!multiP?`<button class="tr-pill" onclick="gOpenEdit('${p.id}',false)">Muokkaa</button>`:""}<button class="tr-pill" onclick="openGymSettings()">Treeniasetukset</button></div>`;
   h+=`</div></div><!--PROGS-->`;
   if(act){
     const st=sessionStats(act);
@@ -12788,7 +12802,7 @@ function gymChartHTML(H){
       <line x1="${padX}" x2="${W-padX}" y1="${Hh-padB}" y2="${Hh-padB}" stroke="var(--bord)" stroke-width="1"/>
       <polyline fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round" points="${pts.map((x,i)=>`${X(i).toFixed(1)},${Y(val(x)).toFixed(1)}`).join(" ")}"/>
       ${pts.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="${i===bi?5:many?2.2:3.5}" fill="${i===bi?"var(--hi,var(--orange))":"var(--surf)"}" stroke="var(--text)" stroke-width="1.5"${ncmp(i)?` stroke-dasharray="2 2"`:""}/>`).join("")}
-      ${pts.map((x,i)=>lab(i)?`<text x="${Math.min(W-4,Math.max(4,X(i))).toFixed(1)}" y="${(Y(val(x))-10).toFixed(1)}" text-anchor="${i===0?"start":i===pts.length-1?"end":"middle"}" font-size="11" font-weight="700" fill="var(--text)" stroke="var(--surf)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="Manrope,system-ui,sans-serif">${set(x)}</text>`:"").join("")}
+      ${gChartLabels(pts,lab,bi,X,i=>Y(val(pts[i])),i=>set(pts[i]),W,Hh,padB).map(l=>`<text x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.a}" font-size="11" font-weight="700" fill="var(--text)" stroke="var(--surf)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="Manrope,system-ui,sans-serif">${l.t}</text>`).join("")}
     </svg>
     <div class="g-chart-ax"><span>${dLab(pts[0].s.date)}</span><span>${dLab(pts[pts.length-1].s.date)}</span></div>`;
   if(mode==="tot"){
@@ -12799,6 +12813,25 @@ function gymChartHTML(H){
       <div class="g-stats-note">Katkoviivainen piste: paino tai sarjamäärä muuttui edellisestä, joten toistojen summa ei ole suoraan vertailukelpoinen.</div>`;
   }
   return h+`</div>`;
+}
+// v2.18.239: pistetunnisteet eivät mene päällekkäin. Arvioitu leveys, tärkeysjärjestys viimeisin → paras → ensimmäinen
+// → muut; tunniste pisteen yläpuolelle, jos tila on varattu niin alapuolelle, muuten se jää pois (arvo näkyy listassa).
+function gChartLabels(pts,lab,bi,X,Yi,txt,W,Hh,padB){
+  const n=pts.length, order=[n-1,bi,0], out=[], boxes=[];
+  for(let i=1;i<n-1;i++) if(i!==bi) order.push(i);
+  const seen=new Set();
+  order.forEach(i=>{ if(seen.has(i)||!lab(i)) return; seen.add(i);
+    const t=txt(i), w=t.length*6.6+6, x0=X(i);
+    const a=i===0?"start":i===n-1?"end":"middle";
+    let L=a==="start"?x0:a==="end"?x0-w:x0-w/2; L=Math.max(2,Math.min(W-2-w,L));
+    const ax=a==="start"?L:a==="end"?L+w:L+w/2;
+    const free=(top)=>!boxes.some(b=>L<b.r+3&&L+w>b.l-3&&top<b.b&&top+13>b.t);
+    const yu=Yi(i)-10, yd=Yi(i)+19;
+    const y=free(yu-11)&&yu-11>=0?yu:(yd<=Hh-padB-1&&free(yd-11)?yd:null);
+    if(y==null) return;
+    boxes.push({l:L,r:L+w,t:y-11,b:y+2}); out.push({i,x:ax,y,a,t});
+  });
+  return out.sort((p,q)=>p.i-q.i); // aikajärjestys (ruudunlukija)
 }
 // v2.18.185: liikkeen yhdistäminen toiseen (saman liikkeen eri nimet). Tallennetut kerrat siirtyvät kohdeliikkeelle,
 // alkuperäinen nimi talteen (mergedFrom) → peruttavissa. Turvakopio ennen. Ei tarjota liikettä, joka on samassa treenissä.
@@ -13428,8 +13461,13 @@ function iosDataCardHTML(){
     <div class="ios-b">${later}</div></div>`;
 }
 function renderFirstBackup(){
-  const el=document.getElementById("first-backup"); if(!el) return;
-  const h=S.date===today()?((inAppBrowser()&&localStorage.getItem("seuranta-setup-done")==="1"?IN_APP_HTML():"")||iosDataCardHTML()||firstBackupHTML()):"";
+  // v2.18.239: selaimen ja iPhonen tietovaroitukset ylhäällä (#data-warn) ennen kirjaamista; tavallinen
+  // ensimmäinen varmuuskopiokehote päivän kirjausten alla (#first-backup), ettei se työnnä aamupainoa näkymän alle.
+  const el=document.getElementById("first-backup"), wr=document.getElementById("data-warn"); if(!el) return;
+  const isT=S.date===today();
+  const w=isT?((inAppBrowser()&&localStorage.getItem("seuranta-setup-done")==="1"?IN_APP_HTML():"")||iosDataCardHTML()):"";
+  const h=isT&&!w?firstBackupHTML():"";
+  if(wr){ wr.innerHTML=w; wr.style.display=w?"block":"none"; }
   el.innerHTML=h; el.style.display=h?"block":"none";
 }
 function backupNudge(){

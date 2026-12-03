@@ -41,6 +41,17 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   ok(v.chips.length===0&&v.pts===2,'vain kaksi tuoretta kertaa: ei valintoja, käyrä näkyy: '+v.chips.join(',')+' / '+v.pts);
   v=await view('Soutu');
   ok(v.pts===2&&v.chips.length===0,'yli vuosi sitten tehty liike: kaksi kertaa näkyy silti: '+v.pts+' / '+v.chips.join(','));
+  // v2.18.239: tiheät pistetunnisteet (28,75×11 vierekkäin) eivät mene päällekkäin; nuolet eivät ole punaisia/vihreitä
+  const lb=await p.evaluate(()=>{ const kgs=[[27.5,12],[28.75,11],[28.75,11],[30,10],[28.75,12],[30,11],[31.25,9]];
+    kgs.forEach((k,i)=>{ const d=new Date(Date.now()-(40-i*4)*864e5).toISOString().slice(0,10);
+      G.sessions.push({id:'lb'+i,date:d,dayName:'Testi',startedAt:Date.parse(d+'T17:00:00'),endedAt:Date.parse(d+'T18:00:00'),exercises:[{key:'vipu',name:'Vipunosto',sets:[{kg:k[0],reps:k[1],done:true}]}]}); });
+    saveAll(); GU.mode='exercise'; GU.exKey='vipu'; GU.chartMode='kg'; renderGym();
+    const r=[...document.querySelectorAll('#view-treeni .g-chart svg text')].map(t=>t.getBBox());
+    let ov=0; r.forEach((a,i)=>r.slice(i+1).forEach(c=>{ if(a.x<c.x+c.width&&c.x<a.x+a.width&&a.y<c.y+c.height&&c.y<a.y+a.height) ov++; }));
+    const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch(_){return []}}).filter(r=>/\.g-(dir|trend)\.(up|down)/.test(r.selectorText||'')).map(r=>r.cssText).join(' ');
+    return {n:r.length,ov,red:/--(red|green)/.test(css)}; });
+  ok(lb.n>=3&&lb.ov===0,'tiheät pistetunnisteet eivät mene päällekkäin ('+lb.n+' tunnistetta, '+lb.ov+' päällekkäin)');
+  ok(!lb.red,'yhteenvedon ja liikelistan nuolet eivät ole punaisia tai vihreitä');
   ok(errs.length===0,'ei sivuvirheitä '+(errs.join(' | ')||''));
   await b.close();
   console.log(`\n${pass}/${pass+fail} läpi`);
