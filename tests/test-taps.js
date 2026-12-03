@@ -27,7 +27,7 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   const row=(ei,ri)=>p.locator(`[data-set="${ei}-${ri}"]`);
 
   console.log('\nAloitus');
-  await tap(p.locator('#view-treeni .tr-next .tr-go'));
+  await tap(p.locator('#view-treeni :is(.tr-quick,.tr-next) .tr-go'));
   ok(taps===1&&await p.evaluate(()=>!!activeSession()&&GU.mode==='session'),'treeni alkaa 1 napautuksella (Seuraavana-rivin Aloita)');
 
   console.log('\nSarjat');
@@ -59,8 +59,17 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
     const nav=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&x.textContent.trim()==='Kirjaa'); const lim=nav?nav.getBoundingClientRect().top:innerHeight;
     const r=go&&go.getBoundingClientRect(); return {card:!!(card&&card.offsetParent),go:!!r,visible:!!r&&r.top>=0&&r.bottom<=lim,above:!!(r&&card)&&r.bottom<=card.getBoundingClientRect().top}; });
   ok(q.card&&q.go&&q.visible&&q.above,'varmuuskopiokortti näkyvissä, Aloita silti korttien yläpuolella ilman vieritystä '+JSON.stringify(q));
+  ok(await p.locator('#view-treeni .tr-row .tr-go').count()===0,'pikarivin päivällä ei toista Aloita-nappia listassa (v2.18.240)');
+  const fbBoth=await p.evaluate(()=>{ const t=S.settings.tracking, o=t.weight; t.weight=true; renderGym(); const r=!!document.querySelector('#view-treeni .fb-card'); t.weight=o; renderGym(); return r; });
+  ok(!fbBoth,'kun Kirjaa-sivu on käytössä, varmuuskopiokehote ei toistu Treeni-sivulla (v2.18.240)');
   t0=taps; await tap(p.locator('#view-treeni .tr-quick .tr-go'));
   ok(taps-t0===1&&await p.evaluate(()=>!!activeSession()&&GU.mode==='session'),'korttien kanssakin treeni alkaa 1 napautuksella');
+  // v2.18.240: − / + -nappien osuma-alue jatkuu kentän ulkopuolelle rakoon
+  const hit=await p.evaluate(()=>{ const w=[...document.querySelectorAll('#view-treeni :is(.kgw,.rpw)')].find(x=>x.getBoundingClientRect().top>60); if(!w) return 'ei kenttää';
+    w.scrollIntoView({block:'center'}); const b=w.querySelectorAll('.kgb'), L=b[0].getBoundingClientRect(), R=b[1].getBoundingClientRect();
+    const a=document.elementFromPoint(L.left-3,L.top+L.height/2), c=document.elementFromPoint(R.right+3,R.top+R.height/2);
+    return (a&&a.closest('.kgb')===b[0])&&(c&&c.closest('.kgb')===b[1])?'ok':'ohi'; });
+  ok(hit==='ok','− / + osuu myös 3 px kentän reunan ulkopuolelta: '+hit);
 
   ok(errs.length===0,'ei sivuvirheitä '+(errs.join(' | ')||''));
   await b.close();

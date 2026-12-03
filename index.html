@@ -813,6 +813,9 @@ button[onclick^="toggleFieldHint"]::after{content:"";position:absolute;inset:-10
 @media (prefers-reduced-motion:reduce){.ex-prmsg.in,.set .pr.pop{animation:none;}}
 .tr-proglink{border:none;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;position:relative;}
 .tr-proglink::after{content:"";position:absolute;inset:-12px -8px;}
+/* v2.18.240: pienten i-nappien osuma-alue noin 44 px (ei alaspäin, ettei peitä asteikon nappeja) */
+.hint-i{position:relative;}
+.hint-i::after{content:"";position:absolute;inset:-11px -11px -3px -11px;}
 .tr-curtag{font:700 12px Manrope,system-ui,sans-serif;color:var(--dim);flex-shrink:0;}
 .tr-btn.tr-cur:disabled{opacity:1;}
 .tr-add .n{font-weight:800;}
@@ -1649,16 +1652,19 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 @media (prefers-reduced-motion:reduce){.g-stamp.hit,.g-sum.stamped{animation:none;}}
 /* v2.18.65 painon − / + kg-kentän sisällä (vain seuraavana vuorossa oleva sarja) */
 .kgw,.rpw{position:relative;min-width:0;}
-.rpw .f{padding:0 clamp(22px,6vw,28px)!important;font-size:min(18px,4.3vw)!important;}
-.rpw .kgb{width:clamp(22px,6vw,28px);}
-.kgw .f{padding:0 clamp(24px,7.2vw,32px)!important;font-size:min(18px,4.3vw)!important;}
+.rpw .f{padding:0 clamp(24px,6.7vw,28px)!important;font-size:min(18px,4.3vw)!important;}
+.rpw .kgb{width:clamp(24px,6.7vw,28px);}
+.kgw .f{padding:0 clamp(26px,7.8vw,34px)!important;font-size:min(18px,4.3vw)!important;}
 [data-palette="kuusnelonen"] .kgw .f{font-size:min(16px,3.6vw)!important;}
-.kgb{position:absolute;top:0;bottom:0;width:clamp(26px,7.6vw,34px);border:none;background:transparent;color:var(--dim);font:600 22px/1 Manrope,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:1;padding:0;}
+.kgb{position:absolute;top:0;bottom:0;width:clamp(28px,7.8vw,34px);border:none;background:transparent;color:var(--dim);font:600 22px/1 Manrope,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:1;padding:0;}
 /* v2.18.124 lisärivin selitys tunnisteen vieressä */
 .kind-pop{position:fixed;z-index:400;max-width:min(280px,calc(100vw - 24px));background:var(--text);color:var(--bg);border-radius:12px;padding:10px 12px;font:500 13px/1.45 Manrope,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);}
 .kind-pop b{display:block;font-weight:800;margin-bottom:2px;}
 .kgb:first-child{left:0;border-radius:10px 0 0 10px;} .kgb:last-child{right:0;border-radius:0 10px 10px 0;}
 .kgb:active{color:var(--text);background:rgba(127,127,127,.15);}
+/* v2.18.240: osuma-alue jatkuu kentän reunan yli puoleenväliin rakoa (− vasemmalle, + oikealle); näkyvä nappi ennallaan */
+.kgb::after{content:"";position:absolute;top:0;bottom:0;left:-4px;right:-4px;}
+.kgb:first-child::after{right:0;} .kgb:last-child::after{left:0;}
 /* v2.18.66 kosketusalueet: pienten, harvoin käytettyjen ohjainten napautusalue laajenee näkymättömästi (ulkoasu ennallaan) */
 :is(.ex-prev .nt,#theme-toggle-btn,.g-back,.g-sw,#track-recovery-wrap>div:first-child>button,:is(#track-motivation-wrap,#track-diet-wrap)>div:first-child>button,.mo-date,.mo-info-btn,.ds-row){position:relative;}
 :is(.ex-prev .nt,#theme-toggle-btn,.g-back,.g-sw,.mo-date,.mo-info-btn)::after{content:"";position:absolute;inset:-8px;}
@@ -2251,7 +2257,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
       <div id="track-recovery-wrap">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
           <span class="lbl-small" style="margin:0">Palautumisen tunne</span>
-          <button onclick="toggleFieldHint('recovery-hint')" aria-label="Mitä palautumisen asteikko tarkoittaa" style="background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:5px;border:1px solid var(--bord);line-height:1.4;font-weight:700;font-family:Georgia,'Times New Roman',serif">i</button>
+          <button class="hint-i" onclick="toggleFieldHint('recovery-hint')" aria-label="Mitä palautumisen asteikko tarkoittaa" style="background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:5px;border:1px solid var(--bord);line-height:1.4;font-weight:700;font-family:Georgia,'Times New Roman',serif">i</button>
         </div>
         <div id="recovery-hint" style="display:none;margin-bottom:10px;padding:10px 12px;background:var(--surf2);border-radius:8px;border:1px solid var(--bord)">
           <div style="font-size:11px;color:var(--dim);margin-bottom:6px;line-height:1.7">
@@ -2271,7 +2277,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
       <div id="track-motivation-wrap">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
           <span class="lbl-small" style="margin:0">Yleinen vire</span>
-          <button onclick="toggleFieldHint('motivation-hint')" aria-label="Mitä vireen asteikko tarkoittaa" style="background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:5px;border:1px solid var(--bord);line-height:1.4;font-weight:700;font-family:Georgia,'Times New Roman',serif">i</button>
+          <button class="hint-i" onclick="toggleFieldHint('motivation-hint')" aria-label="Mitä vireen asteikko tarkoittaa" style="background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:5px;border:1px solid var(--bord);line-height:1.4;font-weight:700;font-family:Georgia,'Times New Roman',serif">i</button>
         </div>
         <div id="motivation-hint" style="display:none;margin-bottom:10px;padding:10px 12px;background:var(--surf2);border-radius:8px;border:1px solid var(--bord)">
           <div style="font-size:11px;color:var(--dim);margin-bottom:6px;line-height:1.7">
@@ -2546,7 +2552,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.239</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.240</span>
       </div>
     </div>
   </div>
@@ -2611,6 +2617,12 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.240", d:"joulukuu 2026", items:[
+    "Treenin − / + -napit: toistojen napit 22 → 24 px ja painon 27 → 28 px, ja osuma-alue jatkuu 4 px kentän reunan yli rakoon. Luvut mahtuvat kaikilla tekstikoko- ja teemayhdistelmillä (myös 100 toistoa ja 103,75 kg). Testi: test-taps.js.",
+    "Mitat: pituuden ja sukupuolen kysely näkyy vasta, kun mitoista voi laskea (vyötärö ja kaula tai ihopoimut). Testi: test-measdraft.js.",
+    "Treeni-sivu: varmuuskopiokehote vain yhdessä paikassa (Kirjaa-sivulla, jos se on käytössä); pikarivin päivällä ei toista Aloita-nappia listassa; kuukausikortin teksti lyhyemmäksi ja sulkunappi isommaksi.",
+    "Kirjaa: i-nappien osuma-alue isommaksi."
+  ]},
   {v:"2.18.239", d:"joulukuu 2026", items:[
     "Kirjaa: ensimmäinen varmuuskopiokehote siirtyi päivän kirjausten (paino, uni, vointi) alle, ettei se työnnä aamupainoa näkymän alle. Selaimen ja iPhonen tietovaroitukset (#data-warn) pysyvät ylhäällä, koska ne koskevat sitä, minne tiedot tallentuvat.",
     "Treenin yhteenvedon ja liikelistan nuolet ovat neutraaleja eivätkä punaisia tai vihreitä: lasku voi olla suunniteltu kevennys. Sama periaate kuin Trendeissä.",
@@ -7571,7 +7583,10 @@ function renderMeasurementsInner(){
   h+=MEAS_FORM.show ? buildMeasFormHTML()
     : `<button onclick="showMeasForm()" class="mo-add">+ Lisää mittaus</button>`;
 
-  if(all.length&&!MEAS_FORM.show) h+=measNeedsHTML(measNeeds(all,false));
+  // v2.18.240: kortti vain, kun kirjatuista mitoista voisi laskea (vyötärö + kaula Navy/FFMI, ihopoimut JP); muuten se olisi pelkkä kehote
+  if(all.length&&!MEAS_FORM.show){ const nd=measNeeds(all,false), navyOk=all.some(m=>m.wn!=null&&m.neck!=null);
+    if(!navyOk){ nd.height=false; if(!nd.sf) nd.gender=false; }
+    h+=measNeedsHTML(nd); }
   if(all.length){
     const first=all[0], last=all[all.length-1];
     const multiYear=first.date.slice(0,4)!==last.date.slice(0,4)||last.date.slice(0,4)!==today().slice(0,4);
@@ -8364,6 +8379,8 @@ function renderGenderSection(){
 // Julkaisun yhteydessä: lisää kohta tänne vain, jos pilotti huomaa muutoksen tai hyötyy siitä.
 const PILOT_CHANGELOG=[
   {d:"3.12.2026", items:[
+    "Treenin − / + -napit osuvat helpommin, ja Treeni-sivu on siistimpi: varmuuskopiomuistutus näkyy vain yhdessä paikassa eikä samaa Aloita-nappia ole kahdesti.",
+    "Mitat-sivu kysyy pituutta ja sukupuolta vasta, kun mitoista voi laskea rasvaprosenttiarvion (vyötärö ja kaula).",
     "Kirjaa-sivulla aamupaino, uni ja vointi ovat nyt ylimpänä. Varmuuskopiomuistutus on niiden alla.",
     "Liikkeen kehityskäyrän luvut eivät enää mene päällekkäin, joten esimerkiksi 28,75 × 11 on taas luettavissa.",
     "Treenin yhteenvedon nuolet eivät ole enää punaisia: lasku voi olla tarkoituksellinen kevennys. Treeni-sivun Asetukset-nappi on nyt Treeniasetukset.",
@@ -9755,7 +9772,7 @@ function renderReadiness(){
   el.innerHTML=`<div class="ds-card">
     <div class="ds-head">
       ${head}
-      <button onclick="toggleFieldHint('daystate-hint')" aria-label="Mistä Päivän tila muodostuu" style="background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:5px;border:1px solid var(--bord);line-height:1.4;font-weight:700;font-family:Georgia,'Times New Roman',serif">i</button>
+      <button class="hint-i" onclick="toggleFieldHint('daystate-hint')" aria-label="Mistä Päivän tila muodostuu" style="background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:5px;border:1px solid var(--bord);line-height:1.4;font-weight:700;font-family:Georgia,'Times New Roman',serif">i</button>
     </div>
     <div id="daystate-hint" style="display:none;margin:4px 0 10px;padding:10px 12px;background:var(--surf2);border-radius:8px;border:1px solid var(--bord);font-size:12px;color:var(--dim);line-height:1.6">
       <b style="color:var(--text)">Kehon tila</b> muodostuu unesta, palautumisen tunteesta, aktiivisesta kivusta ja eilisestä treenikuormasta. Kuormittunut = vähintään kaksi kuormitustekijää tai yksi vahva (esim. uni vähintään 2 h alle tavoitteen, palautuminen 1, kipu 4/5 tai enemmän). Palautunut = uni vähintään tavoite, palautuminen vähintään 4 eikä merkittävää kipua.<br><br>
@@ -11964,7 +11981,8 @@ function gymHomeHTML(){
   }
   // v2.18.238: ilmoituskortit (uutiset, kuukauden jako, varmuuskopio) eivät saa työntää seuraavaa treeniä näkymän alle:
   // korttien yläpuolelle tulee yksi Seuraavana-rivi (sama kuin Kirjaa-näkymässä), kun kortteja on näkyvissä.
-  const cards=act?"":newsCardHTML()+monthShareCardHTML()+(iosDataCardHTML()||firstBackupHTML()||gBackupNudgeHTML());
+  // v2.18.240: varmuuskopiokehote vain yhdessä paikassa: Kirjaa-sivulla, jos se on käytössä, muuten täällä. iPhone-varoitus molemmissa.
+  const cards=act?"":newsCardHTML()+monthShareCardHTML()+(iosDataCardHTML()||(isGymOnly()?firstBackupHTML()||gBackupNudgeHTML():""));
   if(!p){
     h+=cards;
     h+=`<div class="g-empty"><div class="n">Tee oma ohjelma</div><div class="s">Kirjoita liikkeet riveinä, esim. <b>Penkkipunnerrus 3x8-10 80</b>, tai liitä valmis ohjelma tekstinä.<br>Ei kirjoitettua ohjelmaa? Kirjoita liikkeet, joita teet nyt salilla. Niistä tulee ohjelma, jota voit muokata myöhemmin.</div>
@@ -11984,7 +12002,9 @@ function gymHomeHTML(){
     const next=multiP?(pool.length>1&&poolDone.length&&nxA?nxA.d.id:null)
       :(candP.length>1&&candP.some(x=>x.l)?candP.slice().sort((a,b)=>(a.l?a.l.startedAt:0)-(b.l?b.l.startedAt:0))[0].d.id:null);
     const soloAll=!multiP&&p.days.length===1;
+    let quickId=null; // v2.18.240: pikarivin päivä ei saa listassa toista Aloita-nappia
     if(cards){ const qp=multiP?(nxA&&nxA.p):p, qid=next||(soloAll?p.days[0].id:null), qd=qp&&qid&&qp.days.find(x=>x.id===qid);
+      if(qd&&qd.exercises.length) quickId=qd.id;
       if(qd&&qd.exercises.length) h+=`<div class="tw tr-quick"><span class="ic">${ico("dumbbell",20)}</span><div class="t"><div class="n">${esc(multiP&&qp.days.length===1?qp.name:qd.name)}</div><div class="s">Seuraavana kierrossa · ${qd.exercises.length}\u00a0${qd.exercises.length===1?"liike":"liikettä"}</div></div><button class="tr-go" onclick="startSession('${qp.id}','${qd.id}')">Aloita</button></div>`;
       h+=cards; }
     h+=`<div class="tr-sec">Valitse treenipäivä</div><div class="tr-list">`;
@@ -11993,7 +12013,7 @@ function gymHomeHTML(){
       const on=d.id===next||soloAll||(multiP&&!next&&progsOrd.length===1);
       // v2.18.128: rivin napautus näyttää treenin sisällön (liikkeet, tavoitteet, viimeksi) ja Aloita-napin; Seuraavana-rivin Aloita aloittaa suoraan
       const op=GU.dayOpen===d.id;
-      let r=`<button class="tr-row tr-btn${on?" tr-next":""}${op?" tr-open":""}" ${d.exercises.length?"":"disabled"} aria-expanded="${op}" onclick="GU.dayOpen=GU.dayOpen==='${d.id}'?null:'${d.id}';renderGym()"><div class="t">${d.id===next?`<div class="tr-nx">Seuraavana kierrossa</div>`:""}<div class="n">${esc(label)}</div><div class="s">${d.exercises.length} liikettä${l?` · viimeksi ${gDay(l.date)}`:" · ei vielä tehty"}</div></div>${on&&!op?`<span class="tr-go" role="button" onclick="event.stopPropagation();startSession('${p.id}','${d.id}')">Aloita</span>`:`<span class="chev${op?" open":""}">›</span>`}</button>`;
+      let r=`<button class="tr-row tr-btn${on?" tr-next":""}${op?" tr-open":""}" ${d.exercises.length?"":"disabled"} aria-expanded="${op}" onclick="GU.dayOpen=GU.dayOpen==='${d.id}'?null:'${d.id}';renderGym()"><div class="t">${d.id===next?`<div class="tr-nx">Seuraavana kierrossa</div>`:""}<div class="n">${esc(label)}</div><div class="s">${d.exercises.length} liikettä${l?` · viimeksi ${gDay(l.date)}`:" · ei vielä tehty"}</div></div>${on&&!op&&d.id!==quickId?`<span class="tr-go" role="button" onclick="event.stopPropagation();startSession('${p.id}','${d.id}')">Aloita</span>`:`<span class="chev${op?" open":""}">›</span>`}</button>`;
       if(op) r+=`<div class="tr-pv">${d.exercises.map(e=>{ const pv=prevFor(e.key,null); return `<div class="tr-pe"><div class="tr-pe-h"><b>${esc(e.name)}</b><span>${goalTxt(e)||""}</span></div>${pv?`<div class="tr-pe-l">Viimeksi ${gDay(pv.date)}: ${setsTxt(pv.rows||pv.sets)}</div>`:""}</div>`; }).join("")}<div class="tr-pv-act"><button class="tr-pv-x" onclick="GU.dayOpen=null;renderGym()">Sulje</button><button class="tr-go tr-pv-go" onclick="startSession('${p.id}','${d.id}')">Aloita treeni</button></div></div>`;
       return r; }).join(""); }).join("");
     h+=`<button class="tr-row tr-btn tr-free" onclick="startFreeSession()"><div class="t"><div class="n">＋ Treeni ilman ohjelmaa</div><div class="s">Kirjaa liikkeet sitä mukaa kuin teet</div></div></button>`; // v2.18.199
@@ -12451,7 +12471,7 @@ function monthShareCardHTML(){
   const d=+today().slice(8,10); if(d>3) return ""; const c=monthChoices(); if(!c.prevN) return "";
   let k="jarkale-month-card-"+c.prev; try{ if(localStorage.getItem(k)) return ""; }catch(_){ return ""; }
   const mn=MTHS_NOM[+c.prev.slice(5)-1].replace(/^./,m=>m.toUpperCase());
-  return `<div class="tw" id="month-card"><span class="ic">${ico("calendar",20)}</span><div class="t"><div class="n">${mn}: ${c.prevN} ${c.prevN===1?"treeni":"treeniä"}</div><div class="s">Kuukausi kuvana: treenipäivät ja kehitys</div></div><button class="tr-go" onclick="try{localStorage.setItem('${k}','1')}catch(_){};gShareMonth('${c.prev}').then(renderGym)">Jaa</button><button class="tr-pill" aria-label="Ohita" onclick="try{localStorage.setItem('${k}','1')}catch(_){};renderGym()">×</button></div>`;
+  return `<div class="tw" id="month-card"><span class="ic">${ico("calendar",20)}</span><div class="t"><div class="n">${mn}: ${c.prevN} ${c.prevN===1?"treeni":"treeniä"}</div><div class="s">Kuukausi kuvana</div></div><button class="tr-go" onclick="try{localStorage.setItem('${k}','1')}catch(_){};gShareMonth('${c.prev}').then(renderGym)">Jaa</button><button class="tr-pill" style="min-width:42px;padding-left:0;padding-right:0" aria-label="Ohita" onclick="try{localStorage.setItem('${k}','1')}catch(_){};renderGym()">×</button></div>`;
 }
 async function gShareSession(id){
   const s=gSession(id); if(!s) return;

@@ -39,6 +39,10 @@ let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'  ✓ ':'  �
   ok(/Penkki 3 x 8/.test(im.v)&&im.note,'ohjelmatuonnin liitetty teksti palautuu uudelleenavauksen jälkeen');
   const im2=await p.evaluate(async()=>{ GU.importText=document.getElementById('g-import').value; GU.importPreview=gMatchImport(parseProgramText(GU.importText)); await gImportSave(); return localStorage.getItem('jarkale-import-draft'); });
   ok(im2===null,'tallennus poistaa tekstiluonnoksen');
+  // v2.18.240: pituus/sukupuoli-kortti vain, kun kirjatuista mitoista voi laskea (vyötärö + kaula)
+  const nd=await p.evaluate(()=>{ S.settings.profile={}; S.settings.gender=null; MEAS_FORM.show=false; S.measurements=[{date:'2026-11-01',chest:104}]; setTab('historia'); renderHistoria();
+    const a=!!document.querySelector('#view-historia .mo-needs'); S.measurements=[{date:'2026-11-01',wn:86,neck:39}]; renderHistoria(); const c=!!document.querySelector('#view-historia .mo-needs'); return {a,c}; });
+  ok(!nd.a&&nd.c,'pituutta ja sukupuolta kysytään vasta, kun vyötärö ja kaula on mitattu '+JSON.stringify(nd));
   ok(errs.length===0,'ei sivuvirheitä '+errs.join('|'));
   await b.close();console.log(`\n${pass}/${pass+fail} läpi`);process.exit(fail?1:0);
 })();

@@ -18,7 +18,7 @@ ok(/Rinta/.test(t)&&/Jalat/.test(t)&&/Selkä/.test(t)&&await p.locator('#view-tr
 const nx=await p.evaluate(()=>{ const r=document.querySelector('#view-treeni .tr-next .n'); return r&&r.textContent; });
 ok(nx&&nx!=='Rinta','Seuraavana kierrossa on tekemätön päivä toisesta ohjelmasta ('+nx+')');
 ok(await p.evaluate(()=>!document.querySelector('#view-treeni .view-hero .tr-pill[onclick*=gOpenEdit]')),'yläreunan Muokkaa piilossa, kun ohjelmia on useita');
-await p.evaluate(()=>{ document.querySelector('#view-treeni .tr-next .tr-go').click(); });
+await p.evaluate(()=>{ document.querySelector('#view-treeni :is(.tr-quick,.tr-next) .tr-go').click(); });
 const started=await p.evaluate(()=>{ const s=activeSession(); return s&&gProg(s.programId).name===s.dayName; });
 ok(started,'Aloita aloittaa oikean ohjelman päivän');
 await p.evaluate(()=>{ const s=activeSession(); s.endedAt=null; G.activeId=null; G.sessions=G.sessions.filter(x=>x!==s); gymSave(); });
