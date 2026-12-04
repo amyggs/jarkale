@@ -2571,7 +2571,7 @@ html.ios-sa #app{bottom:auto;height:var(--ios-h,100%);}
 
       <div style="color:var(--dim);font-size:11px;text-align:center;line-height:1.7;padding:0 10px 16px">
         <span id="stg-foot-data"></span>
-        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.247</span>
+        <span style="color:var(--dim);font-weight:600">Järkäle tracking v2.18.248</span>
       </div>
     </div>
   </div>
@@ -2636,6 +2636,9 @@ if(TS_K!==1) tsApply();
 // ═══ HISTORICAL DATA ═══════════════════════════════════════════
 const HIST_W=[];const HIST_S=[];const HIST_BP=[];const HIST_MEAS=[];const WEEK1=new Date("2020-01-01");
 const CHANGELOG=[
+  {v:"2.18.248", d:"joulukuu 2026", items:[
+    "Treenin yhteenveto: kun kaikki liikkeet tehtiin ensimmäistä kertaa (ensimmäinen treeni tai uusi ohjelmapäivä), juuri tallennetun treenin selite kertoo, että seuraavalla kerralla painot ja toistot ovat valmiina pohjalla. Hyöty näkyy vasta toisella kerralla, joten se kerrotaan etukäteen. Testi: test-gymonly.js."
+  ]},
   {v:"2.18.247", d:"joulukuu 2026", items:[
     "Treenin kilo- ja toistonapit (− / +) toimivat pohjassa pidettäessä kuten Kirjaa-sivun painon, unen ja askelten napit: 0,45 s jälkeen arvo juoksee kiihtyen painon askeleella (Treeniasetukset). Napautus toimii ennallaan, ja pidon jälkeen ei tule ylimääräistä askelta. Treeni tallennetaan pidon aikana vasta irrotettaessa, ettei koko historiaa kirjoiteta muistiin jokaisella askeleella. Pitkä painallus ei valitse tekstiä eikä avaa valikkoa.",
     "Testi: test-hold (treenin kilot ja toistot pohjassa, tallennus irrotettaessa)."
@@ -12305,12 +12308,14 @@ function gymSummaryHTML(s,fresh){
   h+=`<div class="lbl-small g-sum-prh">${S2.first?"Ensimmäinen treeni tallennettu":"Liikkeet"}</div>`;
   // v2.18.106: jokaisella liikkeellä sama muoto: nimi (+ nuoli), sarjat heti alla, ennätys yhdellä rivillä, huomio omalla rivillään.
   // Ennätysriveillä ei nuolta (kaksi eri mittaria hämäsi), ei arvioitua 1RM:ää (se on liikkeen sivulla ja ennätyshetken ilmoituksessa).
+  // v2.18.248: kun kaikki tehdyt liikkeet ovat ensimmäistä kertaa, kerrotaan mitä seuraavalla kerralla tapahtuu (hyöty näkyy vasta toisella kerralla)
+  const doneR=S2.rows.filter(r=>!r.skipped), allNew=S2.first||(doneR.length>0&&doneR.every(r=>!r.prev||!r.prev.sets.length));
   const noteH=r=>r.ex.userNote?`<div class="gs-note">${ico("note",13)}<span>${esc(r.ex.userNote)}</span></div>`:"";
   h+=`<div class="g-sum-list">${S2.rows.map(r=>r.skipped?`<div class="gs-row sk"><div class="gs-h"><span class="nm">${esc(r.ex.name)}</span><span class="gs-st">${r.ex.skipped?"ohitettu":"ei tehty"}</span></div>${noteH(r)}</div>`
     :`<div class="gs-row"><div class="gs-h"><span class="nm">${esc(r.ex.name)}</span>${!r.pr&&r.dir?`<span class="g-dir ${r.dir}" aria-label="edelliseen verrattuna ${r.dir==="up"?"nousi":r.dir==="down"?"laski":"ennallaan"}">${DIR_SYM[r.dir]}</span>`:""}</div>
       <div class="gs-sets">${setsTxt(r.all||r.done)}${effTxt(r.done)?` <span class="g-eff">· ${effTxt(r.done)}</span>`:""}</div>
       ${r.pr?`<div class="gs-pr"><span class="pr-tag">Ennätys</span>${esc(prLine(r))}</div>`:""}${noteH(r)}</div>`).join("")}</div>
-    <div class="g-sum-foot">${S2.first?"Vertailu edelliseen kertaan ja ennätykset alkavat näkyä, kun sama liike on tehty uudelleen.":`Nuoli: paras sarja edelliseen kertaan verrattuna.${S2.prs.length?"<br>"+esc(PR_EXPLAIN.replace("★ ","")):""}`}</div></div>`;
+    <div class="g-sum-foot">${allNew?`${fresh?"Seuraavalla kerralla nämä painot ja toistot ovat valmiina pohjalla. ":""}Vertailu edelliseen kertaan ja ennätykset alkavat näkyä, kun sama liike on tehty uudelleen.`:`Nuoli: paras sarja edelliseen kertaan verrattuna.${S2.prs.length?"<br>"+esc(PR_EXPLAIN.replace("★ ","")):""}`}</div></div>`;
   return h;
 }
 function sessionShareText(s,opt){

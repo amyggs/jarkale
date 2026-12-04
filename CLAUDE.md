@@ -39,7 +39,7 @@ Uni, askeleet ja paino ovat kelloissa jo valmiina; Järkäleen oma arvo kehon pu
 ## Tuotteen linja (lukittu)
 - Käyttäjällä on jo ohjelma (oma tai valmentajan). Järkäle kirjaa sen ja näyttää, mitä tapahtuu. Ei ohjelmageneraattoria.
 - Ei omaa palvelinta, ei käyttäjätiliä, ei analytiikkaa. Data puhelimessa ja halutessa käyttäjän omassa Google Drivessa (`drive.appdata`, `drive.file`). Tekoälyanalyysi vain käyttäjän omalla API-avaimella. Jos tietovirtoihin tulee muutos, päivitä `tietosuoja.html`.
-- Rajattu pois: AI-valmentaja, painoehdotukset, ravinto/kaloriseuranta (poikkeus 30.11.2026: valinnainen Ruokavalio-kuittaus Kyllä / Osittain / Ei, ei kaloreita, ruokia eikä aterioita), lihaskartta, volyymi- ja tonnimäärät, liikekirjasto, puhekirjaus, levylaskuri, viikkoputki (päiväkohtainen kirjausputki pidetään).
+- Rajattu pois: AI-valmentaja, painoehdotukset, ravinto/kaloriseuranta (poikkeukset 30.11.2026 alkaen, molemmat valinnaisia: Ruokavalio-kuittaus Kyllä / Osittain / Ei, ja oman tai valmentajan ruokavalion näyttö tekstistä sellaisenaan, ateriat ja makrot vain siinä muodossa kuin ne on annettu; Järkäle ei laske kaloreita eikä kirjaa syötyä ruokaa), lihaskartta, volyymi- ja tonnimäärät, liikekirjasto, puhekirjaus, levylaskuri, viikkoputki (päiväkohtainen kirjausputki pidetään).
 - 20.10.2026 alkaen ei uusia ominaisuuksia ilman erillistä päätöstä. Korjaukset ja selkeytykset sallittuja.
 
 ## Teemat
