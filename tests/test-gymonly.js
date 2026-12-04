@@ -50,6 +50,7 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   let sum=await p.locator('.g-sum').innerText();
   ok(/Ensimmäinen treeni tallennettu/.test(sum)&&!/Ei ennätyksiä/.test(sum),'ensimmäinen yhteenveto ei väitä ennätysten puuttuvan');
   ok(/alkavat näkyä/.test(sum)&&!/Nuoli:/.test(sum),'selite kertoo vertailun alkavan toisesta kerrasta');
+  ok(/seuraavalla kerralla nämä painot ja toistot ovat valmiina pohjalla/i.test(sum),'selite kertoo, että luvut ovat seuraavalla kerralla valmiina');
   await p.evaluate(()=>{ setTab('trendit'); S.rangeId='d28'; renderTrendit(); }); await p.waitForTimeout(300);
   t=await p.locator('#trendit-content').innerText();
   ok(/Salitreenit/.test(t)&&/1 treeniä/.test(t)&&!/Graafit/.test(t),'Trendit näyttää treenin ('+t.replace(/\n+/g,' | ').slice(0,80)+')');
@@ -58,7 +59,15 @@ const ok=(c,msg)=>{ if(c)pass++; else fail++; console.log((c?'  ✓ ':'  ✗ ')+
   await p.getByRole('button',{name:'Lopeta',exact:true}).click();
   await p.getByRole('button',{name:'Lopeta ja tallenna'}).click(); await p.waitForTimeout(200);
   sum=await p.locator('.g-sum').innerText();
-  ok(!/Ensimmäinen treeni tallennettu/.test(sum)&&/Liikkeet/.test(sum)&&/Nuoli:/.test(sum),'toisen treenin yhteenveto on tavallinen');
+  ok(!/Ensimmäinen treeni tallennettu/.test(sum)&&/Liikkeet/.test(sum)&&/Nuoli:/.test(sum)&&!/valmiina pohjalla/.test(sum),'toisen treenin yhteenveto on tavallinen');
+  // uusi ohjelmapäivä (kaikki liikkeet ensimmäistä kertaa), vaikka treenejä on jo
+  await p.evaluate(()=>{ const pr=G.programs[1]; GU.mode='home'; startSession(pr.id,pr.days[0].id); });
+  await p.evaluate(()=>{ const s=G.sessions.find(x=>!x.endedAt); s.exercises.forEach(e=>{ e.key='uusi-'+e.key; }); });
+  await p.fill('[data-set="0-0"] input[data-f="kg"]','40'); await p.fill('[data-set="0-0"] input[data-f="reps"]','8'); await p.locator('[data-set="0-0"] .ck').click();
+  await p.getByRole('button',{name:'Lopeta',exact:true}).click();
+  await p.getByRole('button',{name:'Lopeta ja tallenna'}).click(); await p.waitForTimeout(200);
+  sum=await p.locator('.g-sum').innerText();
+  ok(!/Ensimmäinen treeni tallennettu/.test(sum)&&/valmiina pohjalla/.test(sum),'uuden ohjelmapäivän ensimmäinen kerta kertoo, että luvut ovat seuraavalla kerralla valmiina');
 
   console.log('\nViikkorivin selite');
   await p.evaluate(()=>{ localStorage.clear(); localStorage.setItem('seuranta-setup-done','1'); localStorage.setItem('seuranta-settings',JSON.stringify({theme:'dark',tracking:{weight:true}})); });
